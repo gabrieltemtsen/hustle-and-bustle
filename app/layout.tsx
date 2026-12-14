@@ -1,24 +1,38 @@
-import './globals.css';
-import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import "./globals.css";
+import type { Metadata } from "next";
+import { Bebas_Neue, Space_Grotesk } from "next/font/google";
+import { Toaster } from "@/components/ui/sonner";
+import { EVENT } from "@/lib/event";
 
-const inter = Inter({ subsets: ['latin'] });
+const display = Bebas_Neue({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const body = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: 'Hustle & Bustle: The Surge',
-  description: 'Experience the ultimate night of luxury, music, and unforgettable moments',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  title: `${EVENT.brand}: ${EVENT.name} — ${EVENT.dateLabel}`,
+  description: EVENT.description,
   openGraph: {
-    title: 'Hustle & Bustle: The Surge',
-    description: 'Experience the ultimate night of luxury, music, and unforgettable moments',
+    title: `${EVENT.brand}: ${EVENT.name}`,
+    description: EVENT.description,
     images: [
       {
-        url: '/hustlenbustle.jpeg', // Replace with your image path or an external URL
-        width: 1200, // Optional, for better SEO
-        height: 630, // Optional, for better SEO
-        alt: 'An unforgettable night at Hustle & Bustle',
+        url: "/hustlenbustle.jpeg",
+        width: 1114,
+        height: 1280,
+        alt: `${EVENT.brand} presents ${EVENT.name}`,
       },
     ],
-    type: 'website',
+    type: "website",
   },
   robots: {
     index: true,
@@ -32,16 +46,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <head>
-        {/* Additional meta tags for SEO */}
-        <meta property="og:image" content="/hustlenbustle.jpeg" />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="Hustle & Bustle: The Surge" />
-        <meta property="og:description" content="Experience the ultimate night of luxury, music, and unforgettable moments" />
-        <meta name="robots" content="index, follow" />
-      </head>
-      <body className={inter.className}>{children}</body>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body className="font-body">
+        {children}
+        <Toaster richColors position="top-center" />
+      </body>
     </html>
   );
 }
