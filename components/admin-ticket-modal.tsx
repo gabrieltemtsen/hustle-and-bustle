@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Copy, X } from "lucide-react";
+import { Copy, ExternalLink, X } from "lucide-react";
 import { formatNaira, getTier } from "@/lib/event";
-import type { Order } from "@/lib/types";
+import type { AdminOrderRow } from "@/lib/admin-csv";
+import { ticketQrDataUrl } from "@/lib/qr";
 import { copyText } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -12,7 +13,7 @@ export function AdminTicketModal({
   order,
   onClose,
 }: {
-  order: Order;
+  order: AdminOrderRow;
   onClose: () => void;
 }) {
   const [qr, setQr] = useState<string | null>(null);
@@ -28,12 +29,9 @@ export function AdminTicketModal({
     async function loadQr() {
       setLoading(true);
       try {
-        const res = await fetch(
-          `/api/ticket-qr?code=${encodeURIComponent(order.code)}`
-        );
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "QR unavailable");
-        if (active) setQr(data.dataUrl);
+        if (!order.ticketCode) throw new Error("Ticket not ready");
+        const dataUrl = await ticketQrDataUrl(order.ticketCode);
+        if (active) setQr(dataUrl);
       } catch (err) {
         if (active) {
           setQr(null);
@@ -47,7 +45,7 @@ export function AdminTicketModal({
     return () => {
       active = false;
     };
-  }, [order.code]);
+  }, [order.ticketCode]);
 
   async function copy(value: string, label: string) {
     const ok = await copyText(value);
@@ -63,7 +61,7 @@ export function AdminTicketModal({
         aria-label="Close"
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-[var(--hb-line)] bg-[var(--hb-surface)] p-5 shadow-2xl">
+      <div className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--hb-line)] bg-[var(--hb-surface)] p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-[var(--hb-accent)]">
@@ -83,6 +81,20 @@ export function AdminTicketModal({
             <X className="h-4 w-4" />
           </button>
         </div>
+
+        {order.receiptUrl ? (
+          <a
+            href={order.receiptUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--hb-line)] bg-black/30 px-3 py-3 text-sm text-[var(--hb-accent)]"
+          >
+            <span className="truncate">
+              View receipt{order.receiptFileName ? `: ${order.receiptFileName}` : ""}
+            </span>
+            <ExternalLink className="h-4 w-4 shrink-0" />
+          </a>
+        ) : null}
 
         <div className="rounded-2xl bg-white p-3">
           {loading ? (
@@ -112,7 +124,7 @@ export function AdminTicketModal({
         <div className="mt-4 grid gap-2">
           <button
             type="button"
-            onClick={() => void copy(order.ticketCode, "Ticket code")}
+            onClick={() => void copy(order.ticketCode || "", "Ticket code")}
             className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/10 px-4 py-3 text-sm"
           >
             <Copy className="h-4 w-4" />

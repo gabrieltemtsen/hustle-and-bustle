@@ -1,27 +1,30 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation, useQuery } from "convex/react";
 import { AdminShell } from "@/components/admin-shell";
 import { formatNaira, getTier } from "@/lib/event";
-import type { Order } from "@/lib/types";
+import { getAdminPassword } from "@/lib/admin-session";
+import type { AdminOrderRow } from "@/lib/admin-csv";
+import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 type CheckResult = {
   result: "ok" | "already_in" | "pending" | "rejected" | "not_found";
-  message: string;
-  order?: Order;
+  message?: string;
+  order?: AdminOrderRow | null;
   tier?: { name: string; kind: string; capacity: number };
 };
 
 export default function CheckInPage() {
   const router = useRouter();
+  const [password, setPassword] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<CheckResult | null>(null);
-  const [orders, setOrders] = useState<Order[]>([]);
   const scannerRef = useRef<HTMLDivElement>(null);
   const html5QrRef = useRef<{
     stop: () => Promise<void>;
@@ -33,62 +36,46 @@ export default function CheckInPage() {
     at: 0,
   });
 
-  const loadOrders = useCallback(async () => {
-    try {
-      const res = await fetch("/api/orders");
-      if (res.status === 401) {
-        router.replace("/admin");
-        return;
-      }
-      const data = await res.json();
-      if (res.ok) setOrders(data.orders || []);
-    } catch {
-      // ignore background refresh errors
-    }
-  }, [router]);
+  const checkIn = useMutation(api.orders.checkIn);
+  const orders = useQuery(
+    api.orders.listAdmin,
+    password ? { adminPassword: password } : "skip"
+  ) as AdminOrderRow[] | undefined;
 
   useEffect(() => {
+    const pw = getAdminPassword();
+    if (!pw) {
+      router.replace("/admin");
+      return;
+    }
+    setPassword(pw);
     inputRef.current?.focus();
-    void loadOrders();
-    const id = window.setInterval(() => void loadOrders(), 20000);
     return () => {
-      window.clearInterval(id);
       void stopScanner();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loadOrders]);
+  }, [router]);
 
   const recentIn = useMemo(
     () =>
-      orders
+      (orders || [])
         .filter((o) => o.status === "checked_in")
         .sort(
-          (a, b) =>
-            new Date(b.checkedInAt || b.updatedAt).getTime() -
-            new Date(a.checkedInAt || a.updatedAt).getTime()
+          (a, b) => (b.checkedInAt || b.createdAt) - (a.checkedInAt || a.createdAt)
         )
         .slice(0, 12),
     [orders]
   );
 
   const readyCount = useMemo(
-    () => orders.filter((o) => o.status === "confirmed").length,
+    () => (orders || []).filter((o) => o.status === "confirmed").length,
     [orders]
   );
 
-  async function ensureAuth() {
-    const res = await fetch("/api/orders");
-    if (res.status === 401) {
-      router.replace("/admin");
-      return false;
-    }
-    return true;
-  }
-
   async function runCheckIn(raw: string) {
+    if (!password) return;
     const value = raw.trim().toUpperCase();
-    if (!value) return;
-    if (busy) return;
+    if (!value || busy) return;
     const now = Date.now();
     if (
       lastScannedRef.current.code === value &&
@@ -98,43 +85,29 @@ export default function CheckInPage() {
     }
     lastScannedRef.current = { code: value, at: now };
 
-    if (!(await ensureAuth())) return;
-
     setBusy(true);
     try {
-      const res = await fetch("/api/check-in", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: value }),
-      });
-      const data = (await res.json()) as CheckResult & { error?: string };
-      if (res.status === 401) {
-        router.replace("/admin");
-        return;
-      }
-      if (res.status === 404) {
-        setLast({ result: "not_found", message: data.error || "Ticket not found" });
-        toast.error("Ticket not found");
-        return;
-      }
+      const data = (await checkIn({
+        adminPassword: password,
+        code: value,
+      })) as CheckResult;
       setLast(data);
       if (data.result === "ok") toast.success("Checked in");
       else if (data.result === "already_in") toast.message("Already checked in");
+      else if (data.result === "not_found") toast.error("Ticket not found");
       else toast.error(data.message || "Cannot check in");
       setCode("");
       inputRef.current?.focus();
-      void loadOrders();
-    } catch {
-      toast.error("Check-in failed");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Check-in failed");
+      if (String(err).includes("Unauthorized")) router.replace("/admin");
     } finally {
       setBusy(false);
     }
   }
 
   async function startScanner() {
-    if (scanning) return;
-    if (!(await ensureAuth())) return;
-
+    if (scanning || !password) return;
     try {
       const { Html5Qrcode } = await import("html5-qrcode");
       const scanner = new Html5Qrcode("hb-qr-reader");
@@ -167,18 +140,24 @@ export default function CheckInPage() {
     setScanning(false);
   }
 
+  if (!password) {
+    return (
+      <main className="flex min-h-screen items-center justify-center text-sm text-[var(--hb-muted)]">
+        Loading…
+      </main>
+    );
+  }
+
   return (
     <AdminShell>
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="font-display text-4xl tracking-[0.05em] sm:text-5xl">
-            DOOR CHECK-IN
-          </h1>
-          <p className="mt-1 text-sm text-[var(--hb-muted)]">
-            Scan QR or type the ticket code. {readyCount} tickets still waiting
-            at the door.
-          </p>
-        </div>
+      <div className="mb-6">
+        <h1 className="font-display text-4xl tracking-[0.05em] sm:text-5xl">
+          DOOR CHECK-IN
+        </h1>
+        <p className="mt-1 text-sm text-[var(--hb-muted)]">
+          Scan QR or type the ticket code. {readyCount} tickets still waiting at
+          the door.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
@@ -245,8 +224,7 @@ export default function CheckInPage() {
             />
             {!scanning ? (
               <p className="text-sm text-[var(--hb-muted)]">
-                Use the rear camera on a phone at the door. Manual entry always
-                works if lighting is bad.
+                Use the rear camera on a phone at the door.
               </p>
             ) : null}
           </div>
@@ -317,7 +295,9 @@ export default function CheckInPage() {
                         ? "REJECTED"
                         : "NOT FOUND"}
               </p>
-              <p className="text-sm text-[var(--hb-muted)]">{last.message}</p>
+              <p className="text-sm text-[var(--hb-muted)]">
+                {last.message || ""}
+              </p>
               {last.order ? (
                 <div className="rounded-xl border border-white/10 bg-black/30 p-4">
                   <p className="text-xl font-semibold">{last.order.guestName}</p>
@@ -325,16 +305,12 @@ export default function CheckInPage() {
                     {last.tier?.name || getTier(last.order.tierId)?.name} · qty{" "}
                     {last.order.quantity} · {formatNaira(last.order.total)}
                   </p>
-                  <p className="mt-2 font-mono text-sm">{last.order.ticketCode}</p>
+                  <p className="mt-2 font-mono text-sm">
+                    {last.order.ticketCode}
+                  </p>
                   <p className="mt-1 text-xs text-[var(--hb-muted)]">
                     {last.order.phone}
                   </p>
-                  {last.order.checkedInAt ? (
-                    <p className="mt-2 text-xs text-[var(--hb-muted)]">
-                      Checked in{" "}
-                      {new Date(last.order.checkedInAt).toLocaleString()}
-                    </p>
-                  ) : null}
                 </div>
               ) : null}
             </div>

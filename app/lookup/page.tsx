@@ -4,71 +4,63 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { useQuery } from "convex/react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { formatNaira, getTier } from "@/lib/event";
+import { ticketQrDataUrl } from "@/lib/qr";
+import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
-
-type PublicOrder = {
-  code: string;
-  tierId: string;
-  quantity: number;
-  total: number;
-  guestName: string;
-  status: "pending" | "confirmed" | "rejected" | "checked_in";
-  ticketCode: string | null;
-  checkedInAt?: string;
-};
 
 function LookupInner() {
   const searchParams = useSearchParams();
-  const [code, setCode] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [order, setOrder] = useState<PublicOrder | null>(null);
+  const [code, setCode] = useState(searchParams.get("code") || "");
+  const [lookupCode, setLookupCode] = useState(
+    (searchParams.get("code") || "").trim().toUpperCase()
+  );
   const [qr, setQr] = useState<string | null>(null);
 
-  useEffect(() => {
-    const initial = searchParams.get("code");
-    if (initial) {
-      setCode(initial);
-      void lookup(initial);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const order = useQuery(
+    api.orders.getByCode,
+    lookupCode ? { code: lookupCode } : "skip"
+  );
 
-  async function lookup(value?: string) {
-    const query = (value ?? code).trim();
-    if (!query) {
+  useEffect(() => {
+    let active = true;
+    async function buildQr() {
+      if (!order?.ticketCode) {
+        setQr(null);
+        return;
+      }
+      try {
+        const dataUrl = await ticketQrDataUrl(order.ticketCode);
+        if (active) setQr(dataUrl);
+      } catch {
+        if (active) setQr(null);
+      }
+    }
+    void buildQr();
+    return () => {
+      active = false;
+    };
+  }, [order?.ticketCode]);
+
+  function onSearch(e: React.FormEvent) {
+    e.preventDefault();
+    const next = code.trim().toUpperCase();
+    if (!next) {
       toast.error("Enter your order or ticket code");
       return;
     }
-    setLoading(true);
-    setQr(null);
-    try {
-      const res = await fetch(`/api/orders?code=${encodeURIComponent(query)}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Not found");
-      setOrder(data.order);
-
-      if (
-        data.order.status === "confirmed" ||
-        data.order.status === "checked_in"
-      ) {
-        const qrRes = await fetch(
-          `/api/ticket-qr?code=${encodeURIComponent(data.order.code)}`
-        );
-        const qrData = await qrRes.json();
-        if (qrRes.ok) setQr(qrData.dataUrl);
-      }
-    } catch (err) {
-      setOrder(null);
-      toast.error(err instanceof Error ? err.message : "Lookup failed");
-    } finally {
-      setLoading(false);
+    if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+      toast.error("Ticketing backend is not configured yet");
+      return;
     }
+    setLookupCode(next);
   }
 
   const tier = order ? getTier(order.tierId) : null;
+  const loading = Boolean(lookupCode) && order === undefined;
 
   return (
     <>
@@ -81,17 +73,11 @@ function LookupInner() {
           FIND YOUR TICKET
         </h1>
         <p className="mt-3 text-[var(--hb-muted)]">
-          Enter the order code you received after submitting payment, or your
-          ticket code if already confirmed.
+          Enter the order code from your confirmation email, or your ticket code
+          once confirmed.
         </p>
 
-        <form
-          className="mt-8 flex flex-col gap-3 sm:flex-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void lookup();
-          }}
-        >
+        <form className="mt-8 flex flex-col gap-3 sm:flex-row" onSubmit={onSearch}>
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -100,12 +86,21 @@ function LookupInner() {
           />
           <button
             type="submit"
-            disabled={loading}
-            className="rounded-xl bg-[var(--hb-accent)] px-5 py-3.5 text-sm font-semibold text-[var(--hb-bg)] disabled:opacity-60"
+            className="rounded-xl bg-[var(--hb-accent)] px-5 py-3.5 text-sm font-semibold text-[var(--hb-bg)]"
           >
-            {loading ? "Searching…" : "Look up"}
+            Look up
           </button>
         </form>
+
+        {loading ? (
+          <p className="mt-8 text-sm text-[var(--hb-muted)]">Searching…</p>
+        ) : null}
+
+        {lookupCode && order === null ? (
+          <div className="hb-panel mt-8 p-6 text-center text-sm text-[var(--hb-muted)]">
+            No ticket found for that code.
+          </div>
+        ) : null}
 
         {order ? (
           <div className="hb-panel mt-8 overflow-hidden">
@@ -127,8 +122,9 @@ function LookupInner() {
             <div className="px-5 py-6 text-center">
               {order.status === "pending" ? (
                 <p className="text-sm text-[var(--hb-muted)]">
-                  Payment is still being verified. Keep this page — your QR will
-                  appear once admin confirms.
+                  Payment is still being verified
+                  {order.hasReceipt ? " (receipt received)" : ""}. Your QR will
+                  appear here once admin confirms — we&apos;ll email you too.
                 </p>
               ) : null}
               {order.status === "rejected" ? (
@@ -137,8 +133,7 @@ function LookupInner() {
                   that&apos;s a mistake.
                 </p>
               ) : null}
-              {(order.status === "confirmed" ||
-                order.status === "checked_in") &&
+              {(order.status === "confirmed" || order.status === "checked_in") &&
               qr ? (
                 <div className="mx-auto max-w-[260px]">
                   <div className="rounded-2xl bg-white p-3">
@@ -175,7 +170,11 @@ function LookupInner() {
   );
 }
 
-function StatusPill({ status }: { status: PublicOrder["status"] }) {
+function StatusPill({
+  status,
+}: {
+  status: "pending" | "confirmed" | "rejected" | "checked_in";
+}) {
   const map = {
     pending: {
       label: "Pending",

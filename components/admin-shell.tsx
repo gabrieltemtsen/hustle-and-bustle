@@ -3,23 +3,24 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { EVENT } from "@/lib/event";
+import { clearAdminPassword } from "@/lib/admin-session";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 const nav = [
   { href: "/admin/dashboard", label: "Orders" },
   { href: "/admin/check-in", label: "Check-in" },
+  { href: "/admin/attendees", label: "Guests" },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  async function logout() {
-    await fetch("/api/admin/login", { method: "DELETE" });
+  function logout() {
+    clearAdminPassword();
     toast.success("Signed out");
     router.push("/admin");
-    router.refresh();
   }
 
   return (
@@ -57,7 +58,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </Link>
             <button
               type="button"
-              onClick={() => void logout()}
+              onClick={logout}
               className="rounded-full border border-white/10 px-3 py-2 text-sm text-[var(--hb-muted)] hover:text-[var(--hb-ink)]"
             >
               Log out
@@ -65,7 +66,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </nav>
           <button
             type="button"
-            onClick={() => void logout()}
+            onClick={logout}
             className="rounded-full border border-white/10 px-3 py-2 text-sm text-[var(--hb-muted)] sm:hidden"
           >
             Log out
@@ -76,13 +77,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</div>
 
       <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--hb-line)] bg-[var(--hb-bg)]/95 backdrop-blur-xl sm:hidden">
-        <div className="grid grid-cols-3 gap-1 px-2 py-2">
+        <div className="grid grid-cols-4 gap-1 px-2 py-2">
           {nav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "rounded-xl px-2 py-3 text-center text-xs font-semibold uppercase tracking-[0.12em]",
+                "rounded-xl px-2 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.1em]",
                 pathname === item.href
                   ? "bg-[var(--hb-accent)] text-[var(--hb-bg)]"
                   : "text-[var(--hb-muted)]"
@@ -93,7 +94,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           ))}
           <Link
             href="/"
-            className="rounded-xl px-2 py-3 text-center text-xs font-semibold uppercase tracking-[0.12em] text-[var(--hb-muted)]"
+            className="rounded-xl px-2 py-3 text-center text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--hb-muted)]"
           >
             Site
           </Link>

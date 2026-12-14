@@ -1,18 +1,22 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import { useMutation } from "convex/react";
 import { TICKET_TIERS, formatNaira, type TicketCategory } from "@/lib/event";
-import type { Order } from "@/lib/types";
+import type { AdminOrderRow } from "@/lib/admin-csv";
+import { getAdminPassword } from "@/lib/admin-session";
+import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  onCreated: (order: Order) => void;
+  onCreated: (order: AdminOrderRow) => void;
 };
 
 export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
+  const adminCreate = useMutation(api.orders.adminCreate);
   const [tierId, setTierId] = useState<TicketCategory>("regular");
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
@@ -35,27 +39,26 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    const adminPassword = getAdminPassword();
+    if (!adminPassword) {
+      toast.error("Admin session expired");
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tierId,
-          quantity: qty,
-          guestName,
-          phone,
-          email,
-          transferRef,
-          notes,
-          source,
-          confirm: true,
-          checkIn,
-        }),
+      const order = await adminCreate({
+        adminPassword,
+        tierId,
+        quantity: qty,
+        guestName,
+        phone,
+        email: email || undefined,
+        transferRef: transferRef || undefined,
+        notes: notes || undefined,
+        source,
+        checkIn,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not create ticket");
-      onCreated(data.order as Order);
+      onCreated(order as AdminOrderRow);
       toast.success(checkIn ? "Ticket created & checked in" : "Ticket created");
       setGuestName("");
       setPhone("");
@@ -147,12 +150,7 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
 
           <Field label="Guest name" value={guestName} onChange={setGuestName} required />
           <Field label="Phone / WhatsApp" value={phone} onChange={setPhone} required />
-          <Field
-            label="Email (optional)"
-            type="email"
-            value={email}
-            onChange={setEmail}
-          />
+          <Field label="Email (optional)" type="email" value={email} onChange={setEmail} />
           {source === "walkup" ? (
             <Field
               label="Payment note / ref"

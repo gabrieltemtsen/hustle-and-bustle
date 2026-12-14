@@ -1,5 +1,26 @@
 import { formatNaira, getTier } from "./event";
-import type { Order } from "./types";
+
+export type AdminOrderRow = {
+  id: string;
+  code: string;
+  ticketCode: string | null;
+  guestName: string;
+  email: string;
+  phone: string;
+  tierId: string;
+  quantity: number;
+  total: number;
+  status: "pending" | "confirmed" | "rejected" | "checked_in";
+  source: "online" | "walkup" | "comp";
+  transferRef?: string;
+  notes?: string;
+  createdAt: number;
+  confirmedAt?: number;
+  checkedInAt?: number;
+  hasReceipt?: boolean;
+  receiptUrl?: string | null;
+  receiptFileName?: string;
+};
 
 function csvEscape(value: string | number | undefined | null): string {
   const raw = value == null ? "" : String(value);
@@ -7,7 +28,7 @@ function csvEscape(value: string | number | undefined | null): string {
   return raw;
 }
 
-export function ordersToCsv(orders: Order[]): string {
+export function ordersToCsv(orders: AdminOrderRow[]): string {
   const headers = [
     "Order Code",
     "Ticket Code",
@@ -20,6 +41,7 @@ export function ordersToCsv(orders: Order[]): string {
     "Status",
     "Source",
     "Transfer Ref",
+    "Has Receipt",
     "Notes",
     "Created At",
     "Confirmed At",
@@ -30,7 +52,7 @@ export function ordersToCsv(orders: Order[]): string {
     const tier = getTier(order.tierId);
     return [
       order.code,
-      order.ticketCode,
+      order.ticketCode || "",
       order.guestName,
       order.email,
       order.phone,
@@ -39,11 +61,12 @@ export function ordersToCsv(orders: Order[]): string {
       order.total,
       order.status,
       order.source,
-      order.transferRef,
+      order.transferRef || "",
+      order.hasReceipt ? "yes" : "no",
       order.notes || "",
-      order.createdAt,
-      order.confirmedAt || "",
-      order.checkedInAt || "",
+      new Date(order.createdAt).toISOString(),
+      order.confirmedAt ? new Date(order.confirmedAt).toISOString() : "",
+      order.checkedInAt ? new Date(order.checkedInAt).toISOString() : "",
     ]
       .map(csvEscape)
       .join(",");
@@ -52,7 +75,7 @@ export function ordersToCsv(orders: Order[]): string {
   return [headers.join(","), ...rows].join("\n");
 }
 
-export function downloadOrdersCsv(orders: Order[], filename?: string) {
+export function downloadOrdersCsv(orders: AdminOrderRow[], filename?: string) {
   const csv = ordersToCsv(orders);
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -65,7 +88,7 @@ export function downloadOrdersCsv(orders: Order[], filename?: string) {
   URL.revokeObjectURL(url);
 }
 
-export function summarizeOrders(orders: Order[]) {
+export function summarizeOrders(orders: AdminOrderRow[]) {
   const pending = orders.filter((o) => o.status === "pending").length;
   const confirmed = orders.filter((o) => o.status === "confirmed").length;
   const checkedIn = orders.filter((o) => o.status === "checked_in").length;

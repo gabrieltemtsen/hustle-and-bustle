@@ -20,12 +20,12 @@ const steps = [
     body: "Pay into the Moniepoint account shown at checkout. Copy details in one tap.",
   },
   {
-    title: "Submit your reference",
-    body: "Drop your name, phone, and transfer reference. We verify fast.",
+    title: "Submit receipt + reference",
+    body: "Upload your transfer screenshot, then we email a receipt confirmation.",
   },
   {
     title: "Show QR at the door",
-    body: "Once confirmed, your ticket unlocks with a QR code for check-in.",
+    body: "After admin verifies, your QR unlocks by email and on /lookup.",
   },
 ];
 

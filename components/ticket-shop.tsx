@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus, Users } from "lucide-react";
+import { useMutation } from "convex/react";
+import { Check, Minus, Plus, Upload, Users, X } from "lucide-react";
 import {
   EVENT,
   TICKET_TIERS,
@@ -13,6 +14,8 @@ import {
 import { PaymentCard } from "@/components/payment-card";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 
 type Step = "pick" | "pay" | "done";
 
@@ -32,12 +35,18 @@ const emptyForm: FormState = {
   notes: "",
 };
 
+const MAX_RECEIPT_BYTES = 8 * 1024 * 1024;
+
 export function TicketShop() {
   const router = useRouter();
+  const createOrder = useMutation(api.orders.create);
+  const generateUploadUrl = useMutation(api.orders.generateUploadUrl);
+
   const [selectedId, setSelectedId] = useState<TicketCategory>("cocktail");
   const [quantity, setQuantity] = useState(1);
   const [step, setStep] = useState<Step>("pick");
   const [form, setForm] = useState<FormState>(emptyForm);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [orderCode, setOrderCode] = useState<string | null>(null);
 
@@ -54,28 +63,72 @@ export function TicketShop() {
     if (tier.kind === "table") setQuantity(1);
   }
 
+  function onReceiptChange(file: File | null) {
+    if (!file) {
+      setReceiptFile(null);
+      return;
+    }
+    if (file.size > MAX_RECEIPT_BYTES) {
+      toast.error("Receipt must be under 8MB");
+      return;
+    }
+    const okType =
+      file.type.startsWith("image/") || file.type === "application/pdf";
+    if (!okType) {
+      toast.error("Upload an image or PDF receipt");
+      return;
+    }
+    setReceiptFile(file);
+  }
+
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
+    if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+      toast.error("Ticketing backend is not configured yet");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          tierId: selected.id,
-          quantity: effectiveQty,
-          ...form,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Could not submit order");
+      let receiptStorageId: Id<"_storage"> | undefined;
+      let receiptFileName: string | undefined;
+
+      if (receiptFile) {
+        const uploadUrl = await generateUploadUrl();
+        const result = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": receiptFile.type || "application/octet-stream" },
+          body: receiptFile,
+        });
+        if (!result.ok) throw new Error("Could not upload receipt");
+        const json = (await result.json()) as { storageId: Id<"_storage"> };
+        receiptStorageId = json.storageId;
+        receiptFileName = receiptFile.name;
       }
-      setOrderCode(data.order.code);
+
+      const order = await createOrder({
+        tierId: selected.id,
+        quantity: effectiveQty,
+        guestName: form.guestName,
+        email: form.email,
+        phone: form.phone,
+        transferRef: form.transferRef,
+        notes: form.notes || undefined,
+        receiptStorageId,
+        receiptFileName,
+      });
+
+      setOrderCode(order.code);
       setStep("done");
-      toast.success("Order submitted — awaiting confirmation");
+      toast.success("Order submitted — check your email");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      const message =
+        err instanceof Error ? err.message : "Something went wrong";
+      toast.error(
+        message.includes("Failed to fetch")
+          ? "Could not reach ticketing server. Check your connection and Convex setup."
+          : message
+      );
     } finally {
       setSubmitting(false);
     }
@@ -91,7 +144,8 @@ export function TicketShop() {
           WE&apos;RE VERIFYING YOUR PAYMENT
         </h3>
         <p className="mt-3 text-[var(--hb-muted)]">
-          Save your order code. Once confirmed, your QR ticket unlocks here.
+          We emailed a receipt confirmation. Save your order code — QR unlocks
+          after admin verifies.
         </p>
         <p className="mt-6 rounded-2xl border border-[var(--hb-line)] bg-black/40 px-4 py-5 font-display text-3xl tracking-[0.14em] text-[var(--hb-accent)]">
           {orderCode}
@@ -109,6 +163,7 @@ export function TicketShop() {
             onClick={() => {
               setStep("pick");
               setForm(emptyForm);
+              setReceiptFile(null);
               setOrderCode(null);
             }}
             className="rounded-xl border border-[var(--hb-line)] px-5 py-3 text-sm text-[var(--hb-ink)]"
@@ -297,12 +352,50 @@ export function TicketShop() {
                 autoComplete="tel"
               />
               <Field
-                label="Transfer reference / amount sent"
+                label="Transfer reference"
                 value={form.transferRef}
                 onChange={(v) => setForm((f) => ({ ...f, transferRef: v }))}
                 required
                 placeholder="e.g. Moniepoint ref or name used"
               />
+
+              <div>
+                <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-[var(--hb-muted)]">
+                  Payment receipt (recommended)
+                </span>
+                {receiptFile ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[var(--hb-line)] bg-black/30 px-3 py-3 text-sm">
+                    <span className="truncate">{receiptFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setReceiptFile(null)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/10"
+                      aria-label="Remove receipt"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-black/20 px-4 py-6 text-center transition hover:border-[var(--hb-accent)]/50">
+                    <Upload className="h-5 w-5 text-[var(--hb-accent)]" />
+                    <span className="text-sm text-[var(--hb-ink)]">
+                      Upload screenshot or PDF
+                    </span>
+                    <span className="text-xs text-[var(--hb-muted)]">
+                      Max 8MB · helps us verify faster
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*,application/pdf"
+                      className="hidden"
+                      onChange={(e) =>
+                        onReceiptChange(e.target.files?.[0] || null)
+                      }
+                    />
+                  </label>
+                )}
+              </div>
+
               <label className="block">
                 <span className="mb-1.5 block text-xs uppercase tracking-[0.16em] text-[var(--hb-muted)]">
                   Notes (optional)
@@ -327,7 +420,7 @@ export function TicketShop() {
               {submitting ? "Submitting…" : "Submit for verification"}
             </button>
             <p className="text-center text-xs text-[var(--hb-muted)]">
-              You&apos;ll get a QR ticket after payment is confirmed by admin.
+              You&apos;ll get email updates, then a QR ticket after confirmation.
             </p>
           </form>
         )}

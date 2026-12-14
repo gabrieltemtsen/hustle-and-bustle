@@ -2,6 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Bebas_Neue, Space_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { ConvexClientProvider } from "@/components/convex-client-provider";
 import { EVENT } from "@/lib/event";
 
 const display = Bebas_Neue({
@@ -48,8 +49,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="font-body">
-        {children}
-        <Toaster richColors position="top-center" />
+        <ConvexClientProvider>
+          {children}
+          <Toaster richColors position="top-center" />
+        </ConvexClientProvider>
       </body>
     </html>
   );

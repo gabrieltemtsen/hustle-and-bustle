@@ -1,14 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Plus, QrCode, RefreshCw, Trash2 } from "lucide-react";
+import { useMutation, useQuery } from "convex/react";
+import { Download, ExternalLink, Plus, QrCode, Trash2 } from "lucide-react";
 import { AdminShell } from "@/components/admin-shell";
 import { AdminCreateTicket } from "@/components/admin-create-ticket";
 import { AdminTicketModal } from "@/components/admin-ticket-modal";
-import { downloadOrdersCsv, summarizeOrders } from "@/lib/admin-csv";
+import {
+  downloadOrdersCsv,
+  summarizeOrders,
+  type AdminOrderRow,
+} from "@/lib/admin-csv";
 import { formatNaira, getTier, TICKET_TIERS } from "@/lib/event";
-import type { Order } from "@/lib/types";
+import { getAdminPassword } from "@/lib/admin-session";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
 import { cn, copyText } from "@/lib/utils";
 
@@ -16,45 +23,43 @@ type Filter = "all" | "pending" | "confirmed" | "checked_in" | "rejected";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [password, setPassword] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("pending");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const [ticketOrder, setTicketOrder] = useState<Order | null>(null);
+  const [ticketOrder, setTicketOrder] = useState<AdminOrderRow | null>(null);
 
-  const load = useCallback(async (silent = false) => {
-    if (!silent) setLoading(true);
-    try {
-      const res = await fetch("/api/orders");
-      if (res.status === 401) {
-        router.replace("/admin");
-        return;
-      }
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to load");
-      setOrders(data.orders || []);
-    } catch (err) {
-      if (!silent) {
-        toast.error(err instanceof Error ? err.message : "Failed to load");
-      }
-    } finally {
-      if (!silent) setLoading(false);
-    }
-  }, [router]);
+  const updateStatus = useMutation(api.orders.updateStatus);
+  const removeOrder = useMutation(api.orders.remove);
 
   useEffect(() => {
-    void load();
-    const id = window.setInterval(() => void load(true), 15000);
-    return () => window.clearInterval(id);
-  }, [load]);
+    const pw = getAdminPassword();
+    if (!pw) {
+      router.replace("/admin");
+      return;
+    }
+    setPassword(pw);
+  }, [router]);
 
-  const stats = useMemo(() => summarizeOrders(orders), [orders]);
+  const orders = useQuery(
+    api.orders.listAdmin,
+    password ? { adminPassword: password } : "skip"
+  ) as AdminOrderRow[] | undefined;
+
+  useEffect(() => {
+    if (orders === undefined && password) return;
+  }, [orders, password]);
+
+  const stats = useMemo(
+    () => summarizeOrders(orders || []),
+    [orders]
+  );
 
   const tierStats = useMemo(() => {
+    const list = orders || [];
     return TICKET_TIERS.map((tier) => {
-      const matched = orders.filter(
+      const matched = list.filter(
         (o) =>
           o.tierId === tier.id &&
           (o.status === "confirmed" || o.status === "checked_in")
@@ -68,17 +73,18 @@ export default function AdminDashboardPage() {
   }, [orders]);
 
   const visible = useMemo(() => {
+    const list = orders || [];
     const q = query.trim().toLowerCase();
-    return orders.filter((o) => {
+    return list.filter((o) => {
       if (filter !== "all" && o.status !== filter) return false;
       if (!q) return true;
       return (
         o.code.toLowerCase().includes(q) ||
-        o.ticketCode.toLowerCase().includes(q) ||
+        (o.ticketCode || "").toLowerCase().includes(q) ||
         o.guestName.toLowerCase().includes(q) ||
         o.email.toLowerCase().includes(q) ||
         o.phone.toLowerCase().includes(q) ||
-        o.transferRef.toLowerCase().includes(q) ||
+        (o.transferRef || "").toLowerCase().includes(q) ||
         (o.notes || "").toLowerCase().includes(q)
       );
     });
@@ -88,19 +94,17 @@ export default function AdminDashboardPage() {
     id: string,
     action: "confirm" | "reject" | "check_in" | "undo_check_in"
   ) {
+    if (!password) return;
     setBusyId(id);
     try {
-      const res = await fetch(`/api/orders/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+      await updateStatus({
+        adminPassword: password,
+        orderId: id as Id<"orders">,
+        action,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Action failed");
-      setOrders((prev) => prev.map((o) => (o.id === id ? data.order : o)));
       toast.success(
         action === "confirm"
-          ? "Ticket confirmed"
+          ? "Ticket confirmed — email sent"
           : action === "reject"
             ? "Order rejected"
             : action === "check_in"
@@ -109,22 +113,24 @@ export default function AdminDashboardPage() {
       );
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Action failed");
+      if (String(err).includes("Unauthorized")) router.replace("/admin");
     } finally {
       setBusyId(null);
     }
   }
 
-  async function remove(order: Order) {
+  async function remove(order: AdminOrderRow) {
+    if (!password) return;
     const ok = window.confirm(
       `Delete order for ${order.guestName} (${order.code})? This cannot be undone.`
     );
     if (!ok) return;
     setBusyId(order.id);
     try {
-      const res = await fetch(`/api/orders/${order.id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Delete failed");
-      setOrders((prev) => prev.filter((o) => o.id !== order.id));
+      await removeOrder({
+        adminPassword: password,
+        orderId: order.id as Id<"orders">,
+      });
       toast.success("Order deleted");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Delete failed");
@@ -133,11 +139,19 @@ export default function AdminDashboardPage() {
     }
   }
 
-  async function copyLookup(order: Order) {
+  async function copyLookup(order: AdminOrderRow) {
     const url = `${window.location.origin}/lookup?code=${order.code}`;
     const ok = await copyText(url);
     if (ok) toast.success("Guest ticket link copied");
     else toast.error("Could not copy");
+  }
+
+  if (!password) {
+    return (
+      <main className="flex min-h-screen items-center justify-center text-sm text-[var(--hb-muted)]">
+        Loading admin…
+      </main>
+    );
   }
 
   return (
@@ -148,7 +162,7 @@ export default function AdminDashboardPage() {
             ORDERS
           </h1>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">
-            Confirm transfers, issue walk-ups, export the guest list.
+            Review receipts, confirm transfers, email tickets automatically.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -163,21 +177,13 @@ export default function AdminDashboardPage() {
           <button
             type="button"
             onClick={() => {
-              downloadOrdersCsv(orders);
+              downloadOrdersCsv(orders || []);
               toast.success("CSV downloaded");
             }}
             className="inline-flex items-center gap-2 rounded-xl border border-[var(--hb-line)] px-4 py-2.5 text-sm"
           >
             <Download className="h-4 w-4" />
             Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--hb-line)] px-4 py-2.5 text-sm"
-          >
-            <RefreshCw className="h-4 w-4" />
-            Refresh
           </button>
         </div>
       </div>
@@ -192,14 +198,19 @@ export default function AdminDashboardPage() {
 
       <div className="mb-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {tierStats.map(({ tier, qty, revenue }) => (
-          <div key={tier.id} className="rounded-xl border border-white/10 bg-black/20 px-3 py-3">
+          <div
+            key={tier.id}
+            className="rounded-xl border border-white/10 bg-black/20 px-3 py-3"
+          >
             <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--hb-muted)]">
               {tier.name}
             </p>
             <p className="mt-1 text-sm">
               <span className="font-semibold text-[var(--hb-ink)]">{qty}</span>
               <span className="text-[var(--hb-muted)]"> sold · </span>
-              <span className="text-[var(--hb-accent)]">{formatNaira(revenue)}</span>
+              <span className="text-[var(--hb-accent)]">
+                {formatNaira(revenue)}
+              </span>
             </p>
           </div>
         ))}
@@ -239,12 +250,11 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {loading ? (
+      {orders === undefined ? (
         <p className="text-[var(--hb-muted)]">Loading orders…</p>
       ) : visible.length === 0 ? (
         <div className="hb-panel p-8 text-center text-[var(--hb-muted)]">
-          No orders in this view yet. Issue a walk-up or wait for online
-          submissions.
+          No orders in this view yet.
         </div>
       ) : (
         <ul className="space-y-3">
@@ -261,6 +271,11 @@ export default function AdminDashboardPage() {
                       <p className="font-semibold">{order.guestName}</p>
                       <StatusBadge status={order.status} />
                       <SourceBadge source={order.source} />
+                      {order.hasReceipt ? (
+                        <span className="rounded-full bg-[var(--hb-accent)]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--hb-accent)]">
+                          Receipt
+                        </span>
+                      ) : null}
                     </div>
                     <p className="text-sm text-[var(--hb-muted)]">
                       {tier?.name} · qty {order.quantity} ·{" "}
@@ -292,6 +307,17 @@ export default function AdminDashboardPage() {
                       <p className="text-sm text-[var(--hb-muted)]">
                         Notes: {order.notes}
                       </p>
+                    ) : null}
+                    {order.receiptUrl ? (
+                      <a
+                        href={order.receiptUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm text-[var(--hb-accent)]"
+                      >
+                        Open receipt
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
                     ) : null}
                     <p className="text-xs text-[var(--hb-muted)]">
                       {new Date(order.createdAt).toLocaleString()}
@@ -377,7 +403,6 @@ export default function AdminDashboardPage() {
         open={createOpen}
         onClose={() => setCreateOpen(false)}
         onCreated={(order) => {
-          setOrders((prev) => [order, ...prev]);
           setTicketOrder(order);
           setFilter("all");
         }}
@@ -406,8 +431,8 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function StatusBadge({ status }: { status: Order["status"] }) {
-  const styles: Record<Order["status"], string> = {
+function StatusBadge({ status }: { status: AdminOrderRow["status"] }) {
+  const styles: Record<AdminOrderRow["status"], string> = {
     pending: "bg-[var(--hb-warning)]/15 text-[var(--hb-warning)]",
     confirmed: "bg-[var(--hb-accent)]/15 text-[var(--hb-accent)]",
     checked_in: "bg-white/10 text-white",
@@ -425,7 +450,7 @@ function StatusBadge({ status }: { status: Order["status"] }) {
   );
 }
 
-function SourceBadge({ source }: { source: Order["source"] }) {
+function SourceBadge({ source }: { source: AdminOrderRow["source"] }) {
   return (
     <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.14em] text-[var(--hb-muted)]">
       {source}

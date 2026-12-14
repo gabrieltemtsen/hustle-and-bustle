@@ -3,51 +3,49 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useMutation } from "convex/react";
 import { EVENT } from "@/lib/event";
+import {
+  clearAdminPassword,
+  getAdminPassword,
+  setAdminPassword,
+} from "@/lib/admin-session";
+import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const verifyAdmin = useMutation(api.orders.verifyAdmin);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
-    let active = true;
-    async function checkSession() {
-      try {
-        const res = await fetch("/api/admin/session");
-        const data = await res.json();
-        if (active && data.authenticated) {
-          router.replace("/admin/dashboard");
-          return;
-        }
-      } catch {
-        // stay on login
-      } finally {
-        if (active) setChecking(false);
-      }
+    const existing = getAdminPassword();
+    if (!existing) {
+      setChecking(false);
+      return;
     }
-    void checkSession();
-    return () => {
-      active = false;
-    };
-  }, [router]);
+    void verifyAdmin({ adminPassword: existing })
+      .then(() => router.replace("/admin/dashboard"))
+      .catch(() => {
+        clearAdminPassword();
+        setChecking(false);
+      });
+  }, [router, verifyAdmin]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
+      toast.error("Convex is not configured");
+      return;
+    }
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Login failed");
+      await verifyAdmin({ adminPassword: password });
+      setAdminPassword(password);
       toast.success("Welcome back");
       router.push("/admin/dashboard");
-      router.refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Login failed");
     } finally {
@@ -78,7 +76,7 @@ export default function AdminLoginPage() {
         STAFF ACCESS
       </h1>
       <p className="mt-3 text-sm text-[var(--hb-muted)]">
-        Confirm payments, issue walk-up tickets, and run door check-in.
+        Confirm payments, review receipts, issue tickets, and run door check-in.
       </p>
 
       <form onSubmit={onSubmit} className="hb-panel mt-8 space-y-4 p-5">
