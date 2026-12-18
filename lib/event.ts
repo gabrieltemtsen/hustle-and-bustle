@@ -20,7 +20,7 @@ export const EVENT = {
 
 export const PAYMENT = {
   accountNumber: "4801372882",
-  accountName: "GILIP SOLUTIONS",
+  accountName: "Gilip Solutions",
   bankName: "Moniepoint MFB",
 } as const;
 
