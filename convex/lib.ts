@@ -24,8 +24,8 @@ export const TIER_PRICES: Record<
   table10: {
     price: 200000,
     kind: "table",
-    capacity: 10,
-    name: "Table for 10",
+    capacity: 8,
+    name: "Table for 8",
   },
 };
 
