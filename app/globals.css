@@ -3,37 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --hb-bg: #070807;
-  --hb-surface: #111411;
-  --hb-surface-2: #181c18;
-  --hb-ink: #f4f7f2;
-  --hb-muted: #9aa39a;
-  --hb-accent: #b8ff1a;
-  --hb-accent-deep: #7acc00;
-  /* Flyer yellow (PLAYGROUND title). Used for text highlights. */
+  --hb-bg: #090707;
+  --hb-surface: #14100e;
+  --hb-surface-2: #1c1613;
+  --hb-ink: #faf6f0;
+  --hb-muted: #a89d94;
+  --hb-accent: #ffc928;
+  --hb-accent-deep: #ff5a1f;
   --hb-highlight: #ffc928;
-  --hb-line: rgba(184, 255, 26, 0.18);
+  --hb-line: rgba(255, 184, 48, 0.2);
   --hb-danger: #ff4d4d;
   --hb-warning: #ffb020;
-  --background: 120 8% 3%;
-  --foreground: 100 20% 96%;
-  --card: 120 10% 7%;
-  --card-foreground: 100 20% 96%;
-  --popover: 120 10% 7%;
-  --popover-foreground: 100 20% 96%;
-  --primary: 78 100% 55%;
-  --primary-foreground: 120 20% 6%;
-  --secondary: 120 8% 12%;
-  --secondary-foreground: 100 20% 96%;
-  --muted: 120 8% 12%;
-  --muted-foreground: 120 5% 62%;
-  --accent: 78 100% 55%;
-  --accent-foreground: 120 20% 6%;
+  --background: 15 14% 3%;
+  --foreground: 36 45% 96%;
+  --card: 20 18% 7%;
+  --card-foreground: 36 45% 96%;
+  --popover: 20 18% 7%;
+  --popover-foreground: 36 45% 96%;
+  --primary: 45 100% 58%;
+  --primary-foreground: 20 20% 6%;
+  --secondary: 20 12% 12%;
+  --secondary-foreground: 36 45% 96%;
+  --muted: 20 12% 12%;
+  --muted-foreground: 26 10% 62%;
+  --accent: 45 100% 58%;
+  --accent-foreground: 20 20% 6%;
   --destructive: 0 100% 65%;
   --destructive-foreground: 0 0% 100%;
-  --border: 78 40% 18%;
-  --input: 120 8% 14%;
-  --ring: 78 100% 55%;
+  --border: 35 35% 18%;
+  --input: 20 12% 14%;
+  --ring: 45 100% 58%;
   --radius: 0.75rem;
 }
 
@@ -49,15 +48,15 @@
   body {
     @apply bg-[var(--hb-bg)] text-[var(--hb-ink)] antialiased;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(184, 255, 26, 0.12), transparent),
-      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(122, 204, 0, 0.08), transparent),
-      linear-gradient(180deg, #070807 0%, #0a0c0a 100%);
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 90, 31, 0.16), transparent),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(255, 201, 40, 0.08), transparent),
+      linear-gradient(180deg, #090707 0%, #0f0a08 100%);
     min-height: 100vh;
   }
 
   ::selection {
-    background: rgba(184, 255, 26, 0.35);
-    color: #070807;
+    background: rgba(255, 201, 40, 0.35);
+    color: #090707;
   }
 }
 
@@ -73,13 +72,13 @@
 
   .hb-grid {
     background-image:
-      linear-gradient(rgba(184, 255, 26, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(184, 255, 26, 0.04) 1px, transparent 1px);
+      linear-gradient(rgba(255, 201, 40, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 201, 40, 0.04) 1px, transparent 1px);
     background-size: 48px 48px;
   }
 
   .hb-glow {
-    box-shadow: 0 0 0 1px rgba(184, 255, 26, 0.25), 0 0 40px rgba(184, 255, 26, 0.12);
+    box-shadow: 0 0 0 1px rgba(255, 201, 40, 0.28), 0 0 40px rgba(255, 90, 31, 0.14);
   }
 
   .hb-panel {

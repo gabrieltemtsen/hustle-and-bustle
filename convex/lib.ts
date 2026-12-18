@@ -4,7 +4,7 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export const EVENT_EMAIL = {
   name: "Playground After Dark",
   dateLine: "Tuesday 29 December · 10 PM till late",
-  venueLine: "SOHO, opposite Three Angles Fwave",
+  venueLine: "SOHO Cocktail Bar, opposite Three Angles Fwavei, Jos",
 } as const;
 
 export const TIER_PRICES: Record<

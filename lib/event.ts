@@ -8,12 +8,12 @@ export const EVENT = {
   dateISO: "2026-12-29",
   timeLabel: "10:00 PM till late",
   doorsLabel: "Starts 10 PM till late",
-  venueLabel: "SOHO · Opposite Three Angles Fwave",
+  venueLabel: "SOHO Cocktail Bar · Opposite Three Angles Fwavei, Jos",
   tagline: "No sleep. No limits. No curfew.",
   description:
-    "Hustle & Bustle x SOHO presents Playground After Dark on Tuesday 29 December. 10 PM till late at SOHO, opposite Three Angles Fwave. Tickets and tables are open.",
+    "Hustle & Bustle x SOHO presents Playground After Dark on Tuesday 29 December. 10 PM till late at SOHO Cocktail Bar, opposite Three Angles Fwavei, Jos. Tickets and tables are open.",
   reservationContacts: [
-    { name: "Lamtee", phone: "0810 495 1005" },
+    { name: "Lamtee", phone: "0810 495 1006" },
     { name: "Kilo", phone: "0806 779 6434" },
   ],
 } as const;

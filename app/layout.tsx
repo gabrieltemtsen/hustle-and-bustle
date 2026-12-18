@@ -27,9 +27,9 @@ export const metadata: Metadata = {
     description: EVENT.description,
     images: [
       {
-        url: "/playground-after-dark-flyer.jpg",
-        width: 899,
-        height: 1024,
+        url: "/playground-after-dark-soho.jpg",
+        width: 681,
+        height: 874,
         alt: `${EVENT.brand} presents ${EVENT.name}`,
       },
     ],

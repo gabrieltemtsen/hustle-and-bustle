@@ -53,11 +53,11 @@ export default function Home() {
         <section className="relative min-h-[100svh] overflow-hidden hb-noise">
           <div className="absolute inset-0">
             <Image
-              src="/playground-after-dark-flyer.jpg"
+              src="/playground-after-dark-soho.jpg"
               alt={`${EVENT.presenter} presents ${EVENT.name}`}
               fill
               priority
-              className="object-cover object-[center_30%] opacity-70 sm:object-center"
+              className="object-cover object-[center_20%] opacity-75 sm:object-center"
               sizes="100vw"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/55 to-[var(--hb-bg)]" />
@@ -192,20 +192,32 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div className="relative mx-auto w-full max-w-sm overflow-hidden rounded-2xl border border-white/10 shadow-[0_0_60px_-20px_rgba(184,255,26,0.35)]">
-            <Image
-              src="/playground-after-dark-flyer.jpg"
-              alt={`${EVENT.name} flyer: Tuesday 29 December, 10 PM till late at SOHO`}
-              width={899}
-              height={1024}
-              sizes="(min-width: 1024px) 40vw, 90vw"
-              className="h-auto w-full"
-            />
+        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-[0_0_50px_-18px_rgba(255,201,40,0.3)]">
+              <Image
+                src="/playground-after-dark-soho.jpg"
+                alt={`${EVENT.name} SOHO Cocktail Bar flyer`}
+                width={681}
+                height={874}
+                sizes="(min-width: 1024px) 25vw, 45vw"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="relative overflow-hidden rounded-2xl border border-white/10 shadow-[0_0_50px_-18px_rgba(255,90,31,0.3)]">
+              <Image
+                src="/playground-after-dark-flyer.jpg"
+                alt={`${EVENT.name} main flyer: Tuesday 29 December, 10 PM till late at SOHO`}
+                width={899}
+                height={1024}
+                sizes="(min-width: 1024px) 25vw, 45vw"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
           <div>
             <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
-              The flyer
+              The flyers
             </p>
             <h2 className="font-display mt-1 text-4xl tracking-[0.05em] sm:text-5xl">
               {EVENT.name.toUpperCase()}
@@ -216,8 +228,8 @@ export default function Home() {
                 2026, 10 PM till late
               </li>
               <li>
-                <span className="text-white">Where:</span> SOHO, opposite Three
-                Angles Fwave
+                <span className="text-white">Where:</span> SOHO Cocktail Bar,
+                opposite Three Angles Fwavei, Jos
               </li>
               <li>
                 <span className="text-white">Vibe:</span> No sleep, no limits, no
