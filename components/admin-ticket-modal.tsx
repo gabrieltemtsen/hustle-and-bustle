@@ -71,7 +71,7 @@ export function AdminTicketModal({
       <div className="relative z-10 max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--hb-line)] bg-[var(--hb-surface)] p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.18em] text-[var(--hb-accent)]">
+            <p className="text-xs uppercase tracking-[0.18em] text-[var(--hb-highlight)]">
               Guest ticket
             </p>
             <p className="mt-1 text-xl font-semibold">{order.guestName}</p>
@@ -94,7 +94,7 @@ export function AdminTicketModal({
             href={order.receiptUrl}
             target="_blank"
             rel="noreferrer"
-            className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--hb-line)] bg-black/30 px-3 py-3 text-sm text-[var(--hb-accent)]"
+            className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--hb-line)] bg-black/30 px-3 py-3 text-sm text-[var(--hb-highlight)]"
           >
             <span className="truncate">
               View receipt{order.receiptFileName ? `: ${order.receiptFileName}` : ""}
@@ -124,7 +124,7 @@ export function AdminTicketModal({
           )}
         </div>
 
-        <p className="mt-4 text-center font-display text-2xl tracking-[0.12em] text-[var(--hb-accent)]">
+        <p className="mt-4 text-center font-display text-2xl tracking-[0.12em] text-[var(--hb-highlight)]">
           {order.ticketCode}
         </p>
 

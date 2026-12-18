@@ -72,7 +72,7 @@ function LookupInner() {
     <>
       <SiteHeader />
       <main className="mx-auto min-h-[70vh] max-w-xl px-4 py-10 sm:px-6 sm:py-14">
-        <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+        <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
           Ticket lookup
         </p>
         <h1 className="font-display mt-2 text-5xl tracking-[0.05em]">
@@ -158,7 +158,7 @@ function LookupInner() {
                       unoptimized
                     />
                   </div>
-                  <p className="mt-4 font-display text-2xl tracking-[0.12em] text-[var(--hb-accent)]">
+                  <p className="mt-4 font-display text-2xl tracking-[0.12em] text-[var(--hb-highlight)]">
                     {order.ticketCode}
                   </p>
                   <p className="mt-2 text-xs text-[var(--hb-muted)]">
@@ -172,7 +172,7 @@ function LookupInner() {
 
         <p className="mt-8 text-center text-sm text-[var(--hb-muted)]">
           Need tickets?{" "}
-          <Link href="/#tickets" className="text-[var(--hb-accent)]">
+          <Link href="/#tickets" className="text-[var(--hb-highlight)]">
             Buy here
           </Link>
         </p>
@@ -194,7 +194,7 @@ function StatusPill({
     },
     confirmed: {
       label: "Ready",
-      className: "bg-[var(--hb-accent)]/15 text-[var(--hb-accent)]",
+      className: "bg-[var(--hb-highlight)]/15 text-[var(--hb-highlight)]",
     },
     checked_in: {
       label: "Checked in",

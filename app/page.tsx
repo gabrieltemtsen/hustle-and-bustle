@@ -72,7 +72,7 @@ export default function Home() {
               transition={{ duration: 0.7 }}
               className="max-w-3xl"
             >
-              <p className="text-xs uppercase tracking-[0.28em] text-[var(--hb-accent)] sm:text-sm">
+              <p className="text-xs uppercase tracking-[0.28em] text-[var(--hb-highlight)] sm:text-sm">
                 {EVENT.presenter} presents
               </p>
               <h1 className="font-display mt-2 text-[clamp(3.6rem,13vw,7.5rem)] leading-[0.88] tracking-[0.04em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.85)]">
@@ -90,15 +90,15 @@ export default function Home() {
 
               <div className="mt-5 flex flex-wrap gap-2 text-sm text-white/90">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 backdrop-blur">
-                  <CalendarDays className="h-4 w-4 text-[var(--hb-accent)]" />
+                  <CalendarDays className="h-4 w-4 text-[var(--hb-highlight)]" />
                   {EVENT.dateLabel}
                   <span className="text-white/60">· {EVENT.timeLabel}</span>
                 </span>
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 backdrop-blur">
-                  <MapPin className="h-4 w-4 text-[var(--hb-accent)]" />
+                  <MapPin className="h-4 w-4 text-[var(--hb-highlight)]" />
                   {EVENT.venueLabel}
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--hb-accent)]/50 bg-[var(--hb-accent)]/15 px-3 py-1.5 text-[var(--hb-accent)] backdrop-blur">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--hb-highlight)]/50 bg-[var(--hb-highlight)]/15 px-3 py-1.5 text-[var(--hb-highlight)] backdrop-blur">
                   <Sparkles className="h-4 w-4" />
                   {EVENT.themeLabel}
                 </span>
@@ -119,7 +119,7 @@ export default function Home() {
                 </Link>
                 <Link
                   href="/lookup"
-                  className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-black/50 px-6 py-3.5 text-sm font-medium text-white backdrop-blur transition hover:border-[var(--hb-accent)]/50"
+                  className="inline-flex items-center justify-center rounded-xl border border-white/25 bg-black/50 px-6 py-3.5 text-sm font-medium text-white backdrop-blur transition hover:border-[var(--hb-highlight)]/50"
                 >
                   Already paid? Find ticket
                 </Link>
@@ -130,7 +130,7 @@ export default function Home() {
 
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="mb-8 flex flex-col gap-2 sm:mb-10">
-            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
               From {formatNaira(TICKET_TIERS[0].price)}
             </p>
             <h2 className="font-display text-4xl tracking-[0.05em] sm:text-5xl">
@@ -140,7 +140,7 @@ export default function Home() {
               Clear pricing. No mystery add-ons. Tables include the package listed
               on each option.
             </p>
-            <p className="max-w-2xl text-sm text-[var(--hb-accent)]">
+            <p className="max-w-2xl text-sm text-[var(--hb-highlight)]">
               Table reservations are fully exclusive. To reserve a table, DM or
               call{" "}
               {EVENT.reservationContacts.map((c, i) => (
@@ -168,7 +168,7 @@ export default function Home() {
                   {tier.kind}
                 </p>
                 <p className="mt-2 text-lg font-semibold">{tier.name}</p>
-                <p className="font-display mt-2 text-3xl tracking-[0.04em] text-[var(--hb-accent)]">
+                <p className="font-display mt-2 text-3xl tracking-[0.04em] text-[var(--hb-highlight)]">
                   {formatNaira(tier.price)}
                 </p>
                 <ul className="mt-4 space-y-1.5">
@@ -204,7 +204,7 @@ export default function Home() {
             />
           </div>
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
               The flyer
             </p>
             <h2 className="font-display mt-1 text-4xl tracking-[0.05em] sm:text-5xl">
@@ -236,7 +236,7 @@ export default function Home() {
 
         <section id="how" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
           <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
               Simple flow
             </p>
             <h2 className="font-display mt-1 text-4xl tracking-[0.05em] sm:text-5xl">
@@ -246,7 +246,7 @@ export default function Home() {
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, i) => (
               <li key={step.title} className="hb-panel p-5">
-                <p className="font-display text-3xl text-[var(--hb-accent)]">
+                <p className="font-display text-3xl text-[var(--hb-highlight)]">
                   {String(i + 1).padStart(2, "0")}
                 </p>
                 <p className="mt-3 font-semibold">{step.title}</p>

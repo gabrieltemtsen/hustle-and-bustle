@@ -272,7 +272,7 @@ export default function CheckInPage() {
                           {tier?.name} · {order.ticketCode}
                         </p>
                       </div>
-                      <p className="shrink-0 text-xs text-[var(--hb-accent)]">
+                      <p className="shrink-0 text-xs text-[var(--hb-highlight)]">
                         {order.checkedInAt
                           ? new Date(order.checkedInAt).toLocaleTimeString()
                           : ""}
@@ -299,7 +299,7 @@ export default function CheckInPage() {
                 className={cn(
                   "font-display text-4xl tracking-[0.06em]",
                   last.result === "ok"
-                    ? "text-[var(--hb-accent)]"
+                    ? "text-[var(--hb-highlight)]"
                     : last.result === "already_in"
                       ? "text-[var(--hb-warning)]"
                       : "text-[var(--hb-danger)]"

@@ -99,7 +99,7 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
         onSubmit={onSubmit}
         className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--hb-line)] bg-[var(--hb-surface)] p-5 shadow-2xl"
       >
-        <p className="text-xs uppercase tracking-[0.18em] text-[var(--hb-accent)]">
+        <p className="text-xs uppercase tracking-[0.18em] text-[var(--hb-highlight)]">
           Issue ticket
         </p>
         <h2 className="font-display mt-1 text-3xl tracking-[0.05em]">
@@ -196,7 +196,7 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
 
           <div className="flex items-center justify-between rounded-xl border border-[var(--hb-line)] bg-black/25 px-3 py-3">
             <span className="text-sm text-[var(--hb-muted)]">Total</span>
-            <span className="font-display text-2xl text-[var(--hb-accent)]">
+            <span className="font-display text-2xl text-[var(--hb-highlight)]">
               {formatNaira(total)}
             </span>
           </div>

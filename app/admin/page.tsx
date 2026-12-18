@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
       >
         ← Back to site
       </Link>
-      <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+      <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
         {EVENT.brand} admin
       </p>
       <h1 className="font-display mt-2 text-5xl tracking-[0.05em]">

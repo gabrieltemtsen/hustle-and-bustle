@@ -130,7 +130,7 @@ export default function AttendeesPage() {
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">
                     <div>{guest.code}</div>
-                    <div className="text-[var(--hb-accent)]">{guest.ticketCode}</div>
+                    <div className="text-[var(--hb-highlight)]">{guest.ticketCode}</div>
                   </td>
                   <td className="px-4 py-3 text-[var(--hb-muted)]">
                     <div>{guest.email}</div>
@@ -142,7 +142,7 @@ export default function AttendeesPage() {
                         "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]",
                         guest.status === "checked_in"
                           ? "bg-white/10 text-white"
-                          : "bg-[var(--hb-accent)]/15 text-[var(--hb-accent)]"
+                          : "bg-[var(--hb-highlight)]/15 text-[var(--hb-highlight)]"
                       )}
                     >
                       {guest.status.replace("_", " ")}

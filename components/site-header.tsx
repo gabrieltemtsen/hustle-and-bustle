@@ -22,7 +22,7 @@ export function SiteHeader() {
           <p className="font-display text-2xl leading-none tracking-[0.08em] text-[var(--hb-ink)] sm:text-3xl">
             {EVENT.brand.toUpperCase()}
           </p>
-          <p className="mt-0.5 text-[11px] uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+          <p className="mt-0.5 text-[11px] uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
             {EVENT.name} · {EVENT.dateLabel}
           </p>
         </Link>

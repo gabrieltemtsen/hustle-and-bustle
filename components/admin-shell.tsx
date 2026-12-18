@@ -31,7 +31,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <p className="font-display text-2xl tracking-[0.08em]">
               {EVENT.brand.toUpperCase()}
             </p>
-            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-[var(--hb-accent)]">
+            <p className="truncate text-[11px] uppercase tracking-[0.2em] text-[var(--hb-highlight)]">
               Admin · {EVENT.dateLabel}
             </p>
           </div>

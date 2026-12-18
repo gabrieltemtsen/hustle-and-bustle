@@ -162,7 +162,7 @@ export function TicketShop() {
   if (step === "done" && orderCode) {
     return (
       <div className="hb-panel mx-auto max-w-xl p-6 text-center sm:p-8">
-        <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+        <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
           Order received
         </p>
         <h3 className="font-display mt-3 text-4xl tracking-[0.06em]">
@@ -172,7 +172,7 @@ export function TicketShop() {
           We emailed a receipt confirmation. Save your order code — QR unlocks
           after admin verifies.
         </p>
-        <p className="mt-6 rounded-2xl border border-[var(--hb-line)] bg-black/40 px-4 py-5 font-display text-3xl tracking-[0.14em] text-[var(--hb-accent)]">
+        <p className="mt-6 rounded-2xl border border-[var(--hb-line)] bg-black/40 px-4 py-5 font-display text-3xl tracking-[0.14em] text-[var(--hb-highlight)]">
           {orderCode}
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -205,7 +205,7 @@ export function TicketShop() {
       <div className="space-y-4">
         <div className="flex items-end justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-accent)]">
+            <p className="text-xs uppercase tracking-[0.22em] text-[var(--hb-highlight)]">
               Tickets & tables
             </p>
             <h2 className="font-display mt-1 text-4xl tracking-[0.05em] sm:text-5xl">
@@ -249,7 +249,7 @@ export function TicketShop() {
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-3 font-display text-3xl tracking-[0.04em] text-[var(--hb-accent)]">
+                <p className="mt-3 font-display text-3xl tracking-[0.04em] text-[var(--hb-highlight)]">
                   {formatNaira(tier.price)}
                 </p>
                 <p className="mt-2 text-sm text-[var(--hb-muted)]">
@@ -267,7 +267,7 @@ export function TicketShop() {
                   ))}
                 </ul>
                 {tier.kind === "table" ? (
-                  <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--hb-accent)]">
+                  <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[var(--hb-highlight)]">
                     <Users className="h-3.5 w-3.5" />
                     Seats {tier.capacity}
                   </p>
@@ -328,7 +328,7 @@ export function TicketShop() {
                 <p className="text-xs uppercase tracking-[0.16em] text-[var(--hb-muted)]">
                   Total
                 </p>
-                <p className="font-display text-4xl tracking-[0.04em] text-[var(--hb-accent)]">
+                <p className="font-display text-4xl tracking-[0.04em] text-[var(--hb-highlight)]">
                   {formatNaira(total)}
                 </p>
               </div>
@@ -401,8 +401,8 @@ export function TicketShop() {
                     </button>
                   </div>
                 ) : (
-                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-black/20 px-4 py-6 text-center transition hover:border-[var(--hb-accent)]/50">
-                    <Upload className="h-5 w-5 text-[var(--hb-accent)]" />
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-black/20 px-4 py-6 text-center transition hover:border-[var(--hb-highlight)]/50">
+                    <Upload className="h-5 w-5 text-[var(--hb-highlight)]" />
                     <span className="text-sm text-[var(--hb-ink)]">
                       Upload screenshot or PDF
                     </span>

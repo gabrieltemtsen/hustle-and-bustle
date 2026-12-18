@@ -10,6 +10,8 @@
   --hb-muted: #9aa39a;
   --hb-accent: #b8ff1a;
   --hb-accent-deep: #7acc00;
+  /* Flyer yellow (PLAYGROUND title). Used for text highlights. */
+  --hb-highlight: #ffc928;
   --hb-line: rgba(184, 255, 26, 0.18);
   --hb-danger: #ff4d4d;
   --hb-warning: #ffb020;

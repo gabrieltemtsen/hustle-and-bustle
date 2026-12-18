@@ -15,7 +15,7 @@ export function SiteFooter() {
           <p className="mt-1 text-sm text-[var(--hb-muted)]">{EVENT.venueLabel}</p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-[var(--hb-muted)]">
-          <Link href="/lookup" className="hover:text-[var(--hb-accent)]">
+          <Link href="/lookup" className="hover:text-[var(--hb-highlight)]">
             Find ticket
           </Link>
         </div>

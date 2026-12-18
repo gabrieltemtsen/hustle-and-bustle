@@ -211,7 +211,7 @@ export default function AdminDashboardPage() {
             <p className="mt-1 text-sm">
               <span className="font-semibold text-[var(--hb-ink)]">{qty}</span>
               <span className="text-[var(--hb-muted)]"> sold · </span>
-              <span className="text-[var(--hb-accent)]">
+              <span className="text-[var(--hb-highlight)]">
                 {formatNaira(revenue)}
               </span>
             </p>
@@ -275,14 +275,14 @@ export default function AdminDashboardPage() {
                       <StatusBadge status={order.status} />
                       <SourceBadge source={order.source} />
                       {order.hasReceipt ? (
-                        <span className="rounded-full bg-[var(--hb-accent)]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--hb-accent)]">
+                        <span className="rounded-full bg-[var(--hb-highlight)]/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--hb-highlight)]">
                           Receipt
                         </span>
                       ) : null}
                     </div>
                     <p className="text-sm text-[var(--hb-muted)]">
                       {tier?.name} · qty {order.quantity} ·{" "}
-                      <span className="text-[var(--hb-accent)]">
+                      <span className="text-[var(--hb-highlight)]">
                         {formatNaira(order.total)}
                       </span>
                     </p>
@@ -316,7 +316,7 @@ export default function AdminDashboardPage() {
                         href={order.receiptUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm text-[var(--hb-accent)]"
+                        className="inline-flex items-center gap-1.5 text-sm text-[var(--hb-highlight)]"
                       >
                         Open receipt
                         <ExternalLink className="h-3.5 w-3.5" />
@@ -427,7 +427,7 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--hb-muted)]">
         {label}
       </p>
-      <p className="mt-2 font-display text-3xl tracking-[0.04em] text-[var(--hb-accent)]">
+      <p className="mt-2 font-display text-3xl tracking-[0.04em] text-[var(--hb-highlight)]">
         {value}
       </p>
     </div>
@@ -437,7 +437,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 function StatusBadge({ status }: { status: AdminOrderRow["status"] }) {
   const styles: Record<AdminOrderRow["status"], string> = {
     pending: "bg-[var(--hb-warning)]/15 text-[var(--hb-warning)]",
-    confirmed: "bg-[var(--hb-accent)]/15 text-[var(--hb-accent)]",
+    confirmed: "bg-[var(--hb-highlight)]/15 text-[var(--hb-highlight)]",
     checked_in: "bg-white/10 text-white",
     rejected: "bg-[var(--hb-danger)]/15 text-[var(--hb-danger)]",
   };

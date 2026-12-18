@@ -30,7 +30,7 @@ export function PaymentCard({ amountLabel }: { amountLabel?: string }) {
     <div className="hb-panel p-4 sm:p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--hb-accent)]">
+          <p className="text-xs uppercase tracking-[0.2em] text-[var(--hb-highlight)]">
             Pay by transfer
           </p>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">
@@ -38,7 +38,7 @@ export function PaymentCard({ amountLabel }: { amountLabel?: string }) {
           </p>
         </div>
         {amountLabel ? (
-          <p className="shrink-0 rounded-full bg-[var(--hb-accent)]/15 px-3 py-1 text-sm font-semibold text-[var(--hb-accent)]">
+          <p className="shrink-0 rounded-full bg-[var(--hb-highlight)]/15 px-3 py-1 text-sm font-semibold text-[var(--hb-highlight)]">
             {amountLabel}
           </p>
         ) : null}
@@ -61,7 +61,7 @@ export function PaymentCard({ amountLabel }: { amountLabel?: string }) {
             <button
               type="button"
               onClick={() => onCopy(row.value, row.label)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--hb-line)] text-[var(--hb-accent)] transition hover:bg-[var(--hb-accent)]/10"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--hb-line)] text-[var(--hb-highlight)] transition hover:bg-[var(--hb-accent)]/10"
               aria-label={`Copy ${row.label}`}
             >
               {copied === row.label ? (
