@@ -16,7 +16,7 @@ export const TIER_PRICES: Record<
     price: 10000,
     kind: "ticket",
     capacity: 1,
-    name: "Ticket + Cocktail",
+    name: "Per Person",
   },
   table4: { price: 30000, kind: "table", capacity: 4, name: "Table for 4" },
   table5: { price: 100000, kind: "table", capacity: 5, name: "Table for 5" },
