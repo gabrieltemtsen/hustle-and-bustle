@@ -7,7 +7,7 @@ import { isAdminAuthenticated } from "@/lib/auth";
 import type { Order } from "@/lib/types";
 
 const createSchema = z.object({
-  tierId: z.enum(["regular", "cocktail", "table5", "table10"]),
+  tierId: z.enum(["regular", "cocktail", "table4", "table5", "table10"]),
   quantity: z.number().int().min(1).max(20),
   guestName: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(120),

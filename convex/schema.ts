@@ -17,6 +17,7 @@ export const orderSource = v.union(
 export const tierId = v.union(
   v.literal("regular"),
   v.literal("cocktail"),
+  v.literal("table4"),
   v.literal("table5"),
   v.literal("table10")
 );

@@ -8,7 +8,7 @@ export const EVENT_EMAIL = {
 } as const;
 
 export const TIER_PRICES: Record<
-  "regular" | "cocktail" | "table5" | "table10",
+  "regular" | "cocktail" | "table4" | "table5" | "table10",
   { price: number; kind: "ticket" | "table"; capacity: number; name: string }
 > = {
   regular: { price: 5000, kind: "ticket", capacity: 1, name: "Regular" },
@@ -18,6 +18,7 @@ export const TIER_PRICES: Record<
     capacity: 1,
     name: "Ticket + Cocktail",
   },
+  table4: { price: 30000, kind: "table", capacity: 4, name: "Table for 4" },
   table5: { price: 100000, kind: "table", capacity: 5, name: "Table for 5" },
   table10: {
     price: 200000,
