@@ -24,7 +24,7 @@ export const PAYMENT = {
   bankName: "Moniepoint MFB",
 } as const;
 
-export type TicketCategory = "regular" | "cocktail" | "table4" | "table5" | "table10";
+export type TicketCategory = "regular" | "cocktail" | "table4" | "table5" | "table8" | "table10";
 
 export type TicketTier = {
   id: TicketCategory;
@@ -85,6 +85,17 @@ export const TICKET_TIERS: TicketTier[] = [
     capacity: 5,
     description: "VIP table for five with bottle + BBQ package.",
     perks: ["VIP table", "1 Gin", "2 Mixers", "1 Shisha", "BBQ"],
+  },
+  {
+    id: "table8",
+    name: "Table for 8",
+    shortName: "Table ×8",
+    price: 200000,
+    currency: "NGN",
+    kind: "table",
+    capacity: 8,
+    description: "A table reserved for eight.",
+    perks: ["Table reservation for 8"],
   },
   {
     id: "table10",

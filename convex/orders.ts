@@ -388,7 +388,7 @@ function publicOrder(
     _creationTime: number;
     code: string;
     ticketCode: string;
-    tierId: "regular" | "cocktail" | "table4" | "table5" | "table10";
+    tierId: "regular" | "cocktail" | "table4" | "table5" | "table8" | "table10";
     quantity: number;
     unitPrice: number;
     total: number;

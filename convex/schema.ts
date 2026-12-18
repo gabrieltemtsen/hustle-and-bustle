@@ -19,6 +19,7 @@ export const tierId = v.union(
   v.literal("cocktail"),
   v.literal("table4"),
   v.literal("table5"),
+  v.literal("table8"),
   v.literal("table10")
 );
 
