@@ -1,17 +1,21 @@
 export const EVENT = {
   brand: "Hustle & Bustle",
-  name: "The Surge",
-  edition: "0.2",
-  themeLabel: "Theme yet to be confirmed",
-  dateLabel: "29 December 2026",
+  presenter: "Hustle & Bustle x SOHO",
+  name: "Playground After Dark",
+  edition: "0.3",
+  themeLabel: "No sleep · No limits · No curfew",
+  dateLabel: "Tuesday 29 December 2026",
   dateISO: "2026-12-29",
-  timeLabel: "4:00 PM",
-  doorsLabel: "Doors open 4 PM",
-  venueLabel: "Venue TBA",
-  cityLabel: "Jos, Nigeria",
-  tagline: "The night is loading. Tickets are live.",
+  timeLabel: "10:00 PM till late",
+  doorsLabel: "Starts 10 PM till late",
+  venueLabel: "SOHO · Opposite Three Angles Fwave",
+  tagline: "No sleep. No limits. No curfew.",
   description:
-    "Hustle & Bustle returns for The Surge — tickets and tables for 29 December. Theme drop coming soon.",
+    "Hustle & Bustle x SOHO presents Playground After Dark on Tuesday 29 December. 10 PM till late at SOHO, opposite Three Angles Fwave. Tickets and tables are open.",
+  reservationContacts: [
+    { name: "Lamtee", phone: "0810 495 1005" },
+    { name: "Kilo", phone: "0806 779 6434" },
+  ],
 } as const;
 
 export const PAYMENT = {
@@ -44,7 +48,7 @@ export const TICKET_TIERS: TicketTier[] = [
     currency: "NGN",
     kind: "ticket",
     capacity: 1,
-    description: "Standard entry to The Surge.",
+    description: "Standard entry to Playground After Dark.",
     perks: ["Door entry", "Main floor access", "Bar access"],
   },
   {

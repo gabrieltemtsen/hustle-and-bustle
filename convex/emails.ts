@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { v } from "convex/values";
 import { internalAction } from "./_generated/server";
 import { internal } from "./_generated/api";
-import { formatNaira, siteUrl, TIER_PRICES } from "./lib";
+import { EVENT_EMAIL, formatNaira, siteUrl, TIER_PRICES } from "./lib";
 
 function getResend() {
   const key = process.env.RESEND_API_KEY;
@@ -39,10 +39,10 @@ export const sendOrderReceived = internalAction({
     await resend.emails.send({
       from: fromAddress(),
       to: order.email,
-      subject: `Payment received — ${order.code} | The Surge`,
+      subject: `Payment received — ${order.code} | ${EVENT_EMAIL.name}`,
       html: `
         <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
-          <h1 style="margin:0 0 12px">Hustle & Bustle — The Surge</h1>
+          <h1 style="margin:0 0 12px">Hustle & Bustle x SOHO — ${EVENT_EMAIL.name}</h1>
           <p>Hi ${escapeHtml(order.guestName)},</p>
           <p>We got your order and payment details. Our team is verifying your transfer${
             order.hasReceipt ? " and receipt" : ""
@@ -53,7 +53,7 @@ export const sendOrderReceived = internalAction({
           <p>Track your ticket here:<br/>
           <a href="${lookup}">${lookup}</a></p>
           <p>Once confirmed, your QR code unlocks on that page and we’ll email it too.</p>
-          <p style="color:#666;font-size:12px">29 December · Theme TBA</p>
+          <p style="color:#666;font-size:12px">${EVENT_EMAIL.dateLine} · ${EVENT_EMAIL.venueLine}</p>
         </div>
       `,
     });
@@ -86,19 +86,19 @@ export const sendTicketConfirmed = internalAction({
     await resend.emails.send({
       from: fromAddress(),
       to: order.email,
-      subject: `You're in — ${order.ticketCode} | The Surge`,
+      subject: `You're in — ${order.ticketCode} | ${EVENT_EMAIL.name}`,
       html: `
         <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
           <h1 style="margin:0 0 12px">Ticket confirmed</h1>
           <p>Hi ${escapeHtml(order.guestName)},</p>
-          <p>Payment verified. Your ticket for <strong>The Surge</strong> is ready.</p>
+          <p>Payment verified. Your ticket for <strong>${EVENT_EMAIL.name}</strong> is ready.</p>
           <p><strong>Ticket code:</strong> ${order.ticketCode}<br/>
           <strong>Order:</strong> ${order.code}<br/>
           <strong>Type:</strong> ${escapeHtml(tier.name)} × ${order.quantity}<br/>
           <strong>Total:</strong> ${formatNaira(order.total)}</p>
           <p>Open your QR ticket:<br/>
           <a href="${lookup}">${lookup}</a></p>
-          <p>Show the QR (or this ticket code) at the door on 29 December.</p>
+          <p>Show the QR (or this ticket code) at the door. ${EVENT_EMAIL.dateLine}, ${EVENT_EMAIL.venueLine}.</p>
         </div>
       `,
     });
@@ -125,7 +125,7 @@ export const sendOrderRejected = internalAction({
     await resend.emails.send({
       from: fromAddress(),
       to: order.email,
-      subject: `Order update — ${order.code} | The Surge`,
+      subject: `Order update — ${order.code} | ${EVENT_EMAIL.name}`,
       html: `
         <div style="font-family:Arial,sans-serif;line-height:1.5;color:#111">
           <h1 style="margin:0 0 12px">Order not approved</h1>

@@ -20,4 +20,4 @@ Urban block-party energy — neon acid green on deep black, chrome highlights, h
 - Body / UI: Space Grotesk
 
 ## Voice
-Short, confident, street-premium. No corporate fluff. Theme for Dec 29 is TBA — say that clearly without burying the date or ticket CTA.
+Short, confident, street-premium. No corporate fluff. Current edition: "Playground After Dark", presented by Hustle & Bustle x SOHO. Lead with the date (Tuesday 29 December, 10 PM till late) and the ticket CTA. Slogan: "No sleep. No limits. No curfew."

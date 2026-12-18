@@ -14,6 +14,7 @@ import {
 } from "@/lib/admin-csv";
 import { formatNaira, getTier, TICKET_TIERS } from "@/lib/event";
 import { getAdminPassword } from "@/lib/admin-session";
+import { friendlyError } from "@/lib/errors";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { toast } from "sonner";
@@ -104,16 +105,18 @@ export default function AdminDashboardPage() {
       });
       toast.success(
         action === "confirm"
-          ? "Ticket confirmed — email sent"
+          ? "Ticket confirmed — guest email queued"
           : action === "reject"
-            ? "Order rejected"
+            ? "Order rejected — guest notified if email is on file"
             : action === "check_in"
-              ? "Checked in"
-              : "Check-in undone"
+              ? "Guest checked in"
+              : "Check-in undone — ticket is ready again"
       );
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Action failed");
-      if (String(err).includes("Unauthorized")) router.replace("/admin");
+      toast.error(friendlyError(err, "Couldn't update that order. Try again."));
+      if (/wrong password|session expired|unauthorized/i.test(String(err))) {
+        router.replace("/admin");
+      }
     } finally {
       setBusyId(null);
     }
@@ -131,9 +134,9 @@ export default function AdminDashboardPage() {
         adminPassword: password,
         orderId: order.id as Id<"orders">,
       });
-      toast.success("Order deleted");
+      toast.success(`Deleted ${order.code}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Delete failed");
+      toast.error(friendlyError(err, "Couldn't delete that order. Try again."));
     } finally {
       setBusyId(null);
     }
@@ -143,7 +146,7 @@ export default function AdminDashboardPage() {
     const url = `${window.location.origin}/lookup?code=${order.code}`;
     const ok = await copyText(url);
     if (ok) toast.success("Guest ticket link copied");
-    else toast.error("Could not copy");
+    else toast.error("Couldn't copy — copy the order code manually.");
   }
 
   if (!password) {

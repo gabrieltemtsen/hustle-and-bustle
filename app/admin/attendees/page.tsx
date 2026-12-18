@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery } from "convex/react";
 import { Download } from "lucide-react";
 import { AdminShell } from "@/components/admin-shell";
+import { EVENT } from "@/lib/event";
 import { downloadOrdersCsv, type AdminOrderRow } from "@/lib/admin-csv";
 import { getAdminPassword } from "@/lib/admin-session";
 import { api } from "@/convex/_generated/api";
@@ -81,7 +82,7 @@ export default function AttendeesPage() {
             ATTENDEES
           </h1>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">
-            Confirmed + checked-in guests for The Surge.
+            Confirmed + checked-in guests for {EVENT.name}.
           </p>
         </div>
         <button

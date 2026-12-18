@@ -6,6 +6,7 @@ import { Copy, ExternalLink, X } from "lucide-react";
 import { formatNaira, getTier } from "@/lib/event";
 import type { AdminOrderRow } from "@/lib/admin-csv";
 import { ticketQrDataUrl } from "@/lib/qr";
+import { friendlyError } from "@/lib/errors";
 import { copyText } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -29,13 +30,15 @@ export function AdminTicketModal({
     async function loadQr() {
       setLoading(true);
       try {
-        if (!order.ticketCode) throw new Error("Ticket not ready");
+        if (!order.ticketCode) {
+          throw new Error("Confirm payment first to unlock the QR ticket.");
+        }
         const dataUrl = await ticketQrDataUrl(order.ticketCode);
         if (active) setQr(dataUrl);
       } catch (err) {
         if (active) {
           setQr(null);
-          toast.error(err instanceof Error ? err.message : "QR unavailable");
+          toast.error(friendlyError(err, "Couldn't load this QR ticket."));
         }
       } finally {
         if (active) setLoading(false);
@@ -48,9 +51,13 @@ export function AdminTicketModal({
   }, [order.ticketCode]);
 
   async function copy(value: string, label: string) {
+    if (!value) {
+      toast.error(`${label} isn't available yet.`);
+      return;
+    }
     const ok = await copyText(value);
     if (ok) toast.success(`${label} copied`);
-    else toast.error("Could not copy");
+    else toast.error(`Couldn't copy ${label.toLowerCase()}. Copy it manually.`);
   }
 
   return (

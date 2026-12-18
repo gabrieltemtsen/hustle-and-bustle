@@ -49,11 +49,17 @@ function LookupInner() {
     e.preventDefault();
     const next = code.trim().toUpperCase();
     if (!next) {
-      toast.error("Enter your order or ticket code");
+      toast.error("Enter your order code (HB-…) or ticket code (TKT-…).");
+      return;
+    }
+    if (next.length < 4) {
+      toast.error("That code looks too short. Paste the full code from your email.");
       return;
     }
     if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-      toast.error("Ticketing backend is not configured yet");
+      toast.error(
+        "Ticket lookup isn't connected yet. Refresh the page and try again."
+      );
       return;
     }
     setLookupCode(next);
@@ -97,8 +103,14 @@ function LookupInner() {
         ) : null}
 
         {lookupCode && order === null ? (
-          <div className="hb-panel mt-8 p-6 text-center text-sm text-[var(--hb-muted)]">
-            No ticket found for that code.
+          <div className="hb-panel mt-8 space-y-2 p-6 text-center text-sm">
+            <p className="font-semibold text-[var(--hb-ink)]">
+              No ticket found for {lookupCode}
+            </p>
+            <p className="text-[var(--hb-muted)]">
+              Check the code from your email, or wait a moment if you just
+              submitted — then try again.
+            </p>
           </div>
         ) : null}
 

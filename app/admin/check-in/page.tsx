@@ -7,6 +7,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { formatNaira, getTier } from "@/lib/event";
 import { getAdminPassword } from "@/lib/admin-session";
 import type { AdminOrderRow } from "@/lib/admin-csv";
+import { friendlyError } from "@/lib/errors";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,11 @@ export default function CheckInPage() {
   async function runCheckIn(raw: string) {
     if (!password) return;
     const value = raw.trim().toUpperCase();
-    if (!value || busy) return;
+    if (busy) return;
+    if (!value) {
+      toast.error("Enter or scan a ticket / order code first.");
+      return;
+    }
     const now = Date.now();
     if (
       lastScannedRef.current.code === value &&
@@ -92,15 +97,28 @@ export default function CheckInPage() {
         code: value,
       })) as CheckResult;
       setLast(data);
-      if (data.result === "ok") toast.success("Checked in");
-      else if (data.result === "already_in") toast.message("Already checked in");
-      else if (data.result === "not_found") toast.error("Ticket not found");
-      else toast.error(data.message || "Cannot check in");
+      if (data.result === "ok") toast.success("Welcome in — checked in");
+      else if (data.result === "already_in") {
+        toast.message("Already checked in — possible duplicate");
+      } else if (data.result === "not_found") {
+        toast.error(
+          data.message ||
+            "No ticket matches that code. Ask the guest to open Find ticket."
+        );
+      } else if (data.result === "pending") {
+        toast.error(
+          data.message || "Payment isn't confirmed yet — don't let them in."
+        );
+      } else {
+        toast.error(data.message || "Can't check this guest in right now.");
+      }
       setCode("");
       inputRef.current?.focus();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Check-in failed");
-      if (String(err).includes("Unauthorized")) router.replace("/admin");
+      toast.error(friendlyError(err, "Check-in failed. Try again."));
+      if (/wrong password|session expired|unauthorized/i.test(String(err))) {
+        router.replace("/admin");
+      }
     } finally {
       setBusy(false);
     }
@@ -123,7 +141,9 @@ export default function CheckInPage() {
       );
     } catch {
       setScanning(false);
-      toast.error("Camera unavailable — type the code instead");
+      toast.error(
+        "Camera isn't available on this device. Type or paste the ticket code instead."
+      );
     }
   }
 

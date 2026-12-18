@@ -5,6 +5,7 @@ import { useMutation } from "convex/react";
 import { TICKET_TIERS, formatNaira, type TicketCategory } from "@/lib/event";
 import type { AdminOrderRow } from "@/lib/admin-csv";
 import { getAdminPassword } from "@/lib/admin-session";
+import { friendlyError } from "@/lib/errors";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -41,7 +42,15 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
     e.preventDefault();
     const adminPassword = getAdminPassword();
     if (!adminPassword) {
-      toast.error("Admin session expired");
+      toast.error("Your staff session expired. Sign in again.");
+      return;
+    }
+    if (!guestName.trim()) {
+      toast.error("Enter the guest's full name.");
+      return;
+    }
+    if (!phone.trim()) {
+      toast.error("Enter the guest's phone or WhatsApp number.");
       return;
     }
     setSubmitting(true);
@@ -59,7 +68,11 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
         checkIn,
       });
       onCreated(order as AdminOrderRow);
-      toast.success(checkIn ? "Ticket created & checked in" : "Ticket created");
+      toast.success(
+        checkIn
+          ? "Ticket issued and checked in"
+          : "Ticket issued — guest can use QR / lookup"
+      );
       setGuestName("");
       setPhone("");
       setEmail("");
@@ -68,7 +81,7 @@ export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
       setCheckIn(false);
       onClose();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Create failed");
+      toast.error(friendlyError(err, "Couldn't issue that ticket. Try again."));
     } finally {
       setSubmitting(false);
     }

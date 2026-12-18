@@ -18,7 +18,7 @@ export function PaymentCard({ amountLabel }: { amountLabel?: string }) {
   async function onCopy(value: string, label: string) {
     const ok = await copyText(value);
     if (!ok) {
-      toast.error("Could not copy");
+      toast.error(`Couldn't copy ${label.toLowerCase()}. Select and copy it manually.`);
       return;
     }
     setCopied(label);

@@ -10,15 +10,13 @@ export function SiteFooter() {
             {EVENT.brand.toUpperCase()}
           </p>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">
-            {EVENT.name} · {EVENT.dateLabel} · {EVENT.themeLabel}
+            {EVENT.name} · {EVENT.dateLabel} · {EVENT.timeLabel}
           </p>
+          <p className="mt-1 text-sm text-[var(--hb-muted)]">{EVENT.venueLabel}</p>
         </div>
         <div className="flex flex-wrap gap-4 text-sm text-[var(--hb-muted)]">
           <Link href="/lookup" className="hover:text-[var(--hb-accent)]">
             Find ticket
-          </Link>
-          <Link href="/admin" className="hover:text-[var(--hb-accent)]">
-            Admin
           </Link>
         </div>
       </div>

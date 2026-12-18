@@ -10,6 +10,7 @@ import {
   getAdminPassword,
   setAdminPassword,
 } from "@/lib/admin-session";
+import { friendlyError } from "@/lib/errors";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 
@@ -37,7 +38,13 @@ export default function AdminLoginPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-      toast.error("Convex is not configured");
+      toast.error(
+        "Admin isn't connected yet. Refresh the page or check deployment settings."
+      );
+      return;
+    }
+    if (!password.trim()) {
+      toast.error("Enter the staff password.");
       return;
     }
     setLoading(true);
@@ -47,7 +54,9 @@ export default function AdminLoginPage() {
       toast.success("Welcome back");
       router.push("/admin/dashboard");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Login failed");
+      toast.error(
+        friendlyError(err, "Couldn't sign in. Check the password and try again.")
+      );
     } finally {
       setLoading(false);
     }

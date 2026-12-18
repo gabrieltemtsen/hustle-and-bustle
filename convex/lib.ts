@@ -1,5 +1,12 @@
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+// Mirrors lib/event.ts. Keep in sync when the event details change.
+export const EVENT_EMAIL = {
+  name: "Playground After Dark",
+  dateLine: "Tuesday 29 December · 10 PM till late",
+  venueLine: "SOHO, opposite Three Angles Fwave",
+} as const;
+
 export const TIER_PRICES: Record<
   "regular" | "cocktail" | "table5" | "table10",
   { price: number; kind: "ticket" | "table"; capacity: number; name: string }
@@ -41,7 +48,7 @@ export function createTicketCode() {
 export function assertAdmin(password: string) {
   const expected = process.env.ADMIN_PASSWORD || "hustlebustle2026";
   if (!password || password !== expected) {
-    throw new Error("Unauthorized");
+    throw new Error("Wrong password or your session expired. Sign in again.");
   }
 }
 

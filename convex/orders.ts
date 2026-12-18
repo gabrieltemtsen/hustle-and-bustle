@@ -31,7 +31,7 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const tier = TIER_PRICES[args.tierId];
-    if (!tier) throw new Error("Unknown ticket type");
+    if (!tier) throw new Error("That ticket type isn't available. Pick another option.");
 
     const quantity =
       tier.kind === "table"
@@ -42,10 +42,20 @@ export const create = mutation({
     const phone = args.phone.trim();
     const transferRef = args.transferRef.trim();
 
-    if (guestName.length < 2) throw new Error("Name is required");
-    if (!email.includes("@")) throw new Error("Valid email is required");
-    if (phone.length < 7) throw new Error("Phone is required");
-    if (transferRef.length < 3) throw new Error("Transfer reference is required");
+    if (guestName.length < 2) {
+      throw new Error("Enter your full name (at least 2 characters).");
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error("Enter a valid email address so we can send your ticket.");
+    }
+    if (phone.replace(/\D/g, "").length < 7) {
+      throw new Error("Enter a valid phone or WhatsApp number.");
+    }
+    if (transferRef.length < 3) {
+      throw new Error(
+        "Enter your transfer reference or the name you paid with."
+      );
+    }
 
     const orderId = await ctx.db.insert("orders", {
       code: createOrderCode(),
@@ -66,7 +76,9 @@ export const create = mutation({
     });
 
     const order = await ctx.db.get(orderId);
-    if (!order) throw new Error("Could not create order");
+    if (!order) {
+      throw new Error("We couldn't save your order. Please try again.");
+    }
 
     await ctx.scheduler.runAfter(0, internal.emails.sendOrderReceived, {
       orderId,
@@ -145,7 +157,18 @@ export const adminCreate = mutation({
   handler: async (ctx, args) => {
     assertAdmin(args.adminPassword);
     const tier = TIER_PRICES[args.tierId];
-    if (!tier) throw new Error("Unknown ticket type");
+    if (!tier) {
+      throw new Error("That ticket type isn't available. Pick another option.");
+    }
+
+    const guestName = args.guestName.trim();
+    const phone = args.phone.trim();
+    if (guestName.length < 2) {
+      throw new Error("Enter the guest's full name.");
+    }
+    if (phone.replace(/\D/g, "").length < 7) {
+      throw new Error("Enter a valid phone or WhatsApp number.");
+    }
 
     const isComp = args.source === "comp";
     const quantity = tier.kind === "table" ? 1 : Math.max(1, args.quantity);
@@ -159,9 +182,9 @@ export const adminCreate = mutation({
       quantity,
       unitPrice: isComp ? 0 : tier.price,
       total: isComp ? 0 : tier.price * quantity,
-      guestName: args.guestName.trim(),
+      guestName,
       email: (args.email || "").trim().toLowerCase() || "door@hustlebustle.local",
-      phone: args.phone.trim(),
+      phone,
       transferRef:
         args.transferRef?.trim() || (isComp ? "COMP" : "WALK-UP"),
       notes: args.notes?.trim() || "",
@@ -173,7 +196,9 @@ export const adminCreate = mutation({
     });
 
     const order = await ctx.db.get(orderId);
-    if (!order) throw new Error("Could not create ticket");
+    if (!order) {
+      throw new Error("Couldn't create that ticket. Please try again.");
+    }
 
     if (order.email && !order.email.endsWith("@hustlebustle.local")) {
       await ctx.scheduler.runAfter(0, internal.emails.sendTicketConfirmed, {
@@ -199,7 +224,9 @@ export const updateStatus = mutation({
   handler: async (ctx, args) => {
     assertAdmin(args.adminPassword);
     const order = await ctx.db.get(args.orderId);
-    if (!order) throw new Error("Order not found");
+    if (!order) {
+      throw new Error("We couldn't find that order. It may have been deleted.");
+    }
 
     const now = Date.now();
     if (args.action === "confirm") {
@@ -242,7 +269,9 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     assertAdmin(args.adminPassword);
     const order = await ctx.db.get(args.orderId);
-    if (!order) throw new Error("Order not found");
+    if (!order) {
+      throw new Error("We couldn't find that order. It may already be deleted.");
+    }
     if (order.receiptStorageId) {
       await ctx.storage.delete(order.receiptStorageId);
     }
@@ -267,7 +296,10 @@ export const checkIn = mutation({
     );
 
     if (!order) {
-      return { result: "not_found" as const, message: "Ticket not found" };
+      return {
+        result: "not_found" as const,
+        message: "No ticket matches that code. Ask the guest to open /lookup.",
+      };
     }
 
     const tier = TIER_PRICES[order.tierId];
@@ -275,7 +307,7 @@ export const checkIn = mutation({
     if (order.status === "pending") {
       return {
         result: "pending" as const,
-        message: "Payment not confirmed yet",
+        message: "Payment isn't confirmed yet — don't let them in.",
         order: publicOrder(order, true),
         tier,
       };
@@ -283,7 +315,7 @@ export const checkIn = mutation({
     if (order.status === "rejected") {
       return {
         result: "rejected" as const,
-        message: "This order was rejected",
+        message: "This order was rejected. Send them to support.",
         order: publicOrder(order, true),
         tier,
       };
@@ -291,7 +323,7 @@ export const checkIn = mutation({
     if (order.status === "checked_in") {
       return {
         result: "already_in" as const,
-        message: "Already checked in",
+        message: "Already checked in — possible duplicate entry.",
         order: publicOrder(order, true),
         tier,
       };

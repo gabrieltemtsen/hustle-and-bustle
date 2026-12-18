@@ -13,6 +13,7 @@ import {
 } from "@/lib/event";
 import { PaymentCard } from "@/components/payment-card";
 import { cn } from "@/lib/utils";
+import { friendlyError } from "@/lib/errors";
 import { toast } from "sonner";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -69,13 +70,13 @@ export function TicketShop() {
       return;
     }
     if (file.size > MAX_RECEIPT_BYTES) {
-      toast.error("Receipt must be under 8MB");
+      toast.error("Receipt is too large — please use a file under 8MB.");
       return;
     }
     const okType =
       file.type.startsWith("image/") || file.type === "application/pdf";
     if (!okType) {
-      toast.error("Upload an image or PDF receipt");
+      toast.error("Please upload a screenshot (image) or PDF of your receipt.");
       return;
     }
     setReceiptFile(file);
@@ -84,7 +85,26 @@ export function TicketShop() {
   async function submitOrder(e: React.FormEvent) {
     e.preventDefault();
     if (!process.env.NEXT_PUBLIC_CONVEX_URL) {
-      toast.error("Ticketing backend is not configured yet");
+      toast.error(
+        "Ticketing isn't connected yet. Please refresh the page and try again."
+      );
+      return;
+    }
+
+    if (!form.guestName.trim()) {
+      toast.error("Enter your full name.");
+      return;
+    }
+    if (!form.email.trim()) {
+      toast.error("Enter your email so we can send ticket updates.");
+      return;
+    }
+    if (!form.phone.trim()) {
+      toast.error("Enter your phone or WhatsApp number.");
+      return;
+    }
+    if (!form.transferRef.trim()) {
+      toast.error("Enter your transfer reference or the name you paid with.");
       return;
     }
 
@@ -97,10 +117,16 @@ export function TicketShop() {
         const uploadUrl = await generateUploadUrl();
         const result = await fetch(uploadUrl, {
           method: "POST",
-          headers: { "Content-Type": receiptFile.type || "application/octet-stream" },
+          headers: {
+            "Content-Type": receiptFile.type || "application/octet-stream",
+          },
           body: receiptFile,
         });
-        if (!result.ok) throw new Error("Could not upload receipt");
+        if (!result.ok) {
+          throw new Error(
+            "Couldn't upload your receipt. Try a smaller image or PDF (under 8MB)."
+          );
+        }
         const json = (await result.json()) as { storageId: Id<"_storage"> };
         receiptStorageId = json.storageId;
         receiptFileName = receiptFile.name;
@@ -120,14 +146,13 @@ export function TicketShop() {
 
       setOrderCode(order.code);
       setStep("done");
-      toast.success("Order submitted — check your email");
+      toast.success("Order submitted — check your email for confirmation.");
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Something went wrong";
       toast.error(
-        message.includes("Failed to fetch")
-          ? "Could not reach ticketing server. Check your connection and Convex setup."
-          : message
+        friendlyError(
+          err,
+          "We couldn't submit your order. Please try again."
+        )
       );
     } finally {
       setSubmitting(false);
