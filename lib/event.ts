@@ -40,29 +40,30 @@ export type TicketTier = {
 };
 
 export const TICKET_TIERS: TicketTier[] = [
-  {
-    id: "regular",
-    name: "Regular",
-    shortName: "Regular",
-    price: 5000,
-    currency: "NGN",
-    kind: "ticket",
-    capacity: 1,
-    description: "Standard entry to Playground After Dark.",
-    perks: ["Door entry", "Main floor access", "Bar access"],
-  },
-  {
-    id: "cocktail",
-    name: "Ticket + Cocktail",
-    shortName: "Cocktail",
-    price: 10000,
-    currency: "NGN",
-    kind: "ticket",
-    capacity: 1,
-    description: "Entry plus one cocktail on arrival.",
-    perks: ["Door entry", "1 cocktail included", "Priority queue"],
-    highlight: true,
-  },
+  // Temporarily commented out while focus is on table reservations.
+  // {
+  //   id: "regular",
+  //   name: "Regular",
+  //   shortName: "Regular",
+  //   price: 5000,
+  //   currency: "NGN",
+  //   kind: "ticket",
+  //   capacity: 1,
+  //   description: "Standard entry to Playground After Dark.",
+  //   perks: ["Door entry", "Main floor access", "Bar access"],
+  // },
+  // {
+  //   id: "cocktail",
+  //   name: "Ticket + Cocktail",
+  //   shortName: "Cocktail",
+  //   price: 10000,
+  //   currency: "NGN",
+  //   kind: "ticket",
+  //   capacity: 1,
+  //   description: "Entry plus one cocktail on arrival.",
+  //   perks: ["Door entry", "1 cocktail included", "Priority queue"],
+  //   highlight: true,
+  // },
   {
     id: "table5",
     name: "Table for 5",

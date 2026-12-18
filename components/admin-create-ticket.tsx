@@ -18,7 +18,7 @@ type Props = {
 
 export function AdminCreateTicket({ open, onClose, onCreated }: Props) {
   const adminCreate = useMutation(api.orders.adminCreate);
-  const [tierId, setTierId] = useState<TicketCategory>("regular");
+  const [tierId, setTierId] = useState<TicketCategory>(TICKET_TIERS[0].id);
   const [quantity, setQuantity] = useState(1);
   const [guestName, setGuestName] = useState("");
   const [phone, setPhone] = useState("");

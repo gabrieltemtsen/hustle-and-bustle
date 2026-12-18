@@ -43,7 +43,9 @@ export function TicketShop() {
   const createOrder = useMutation(api.orders.create);
   const generateUploadUrl = useMutation(api.orders.generateUploadUrl);
 
-  const [selectedId, setSelectedId] = useState<TicketCategory>("cocktail");
+  const [selectedId, setSelectedId] = useState<TicketCategory>(
+    TICKET_TIERS[0].id
+  );
   const [quantity, setQuantity] = useState(1);
   const [step, setStep] = useState<Step>("pick");
   const [form, setForm] = useState<FormState>(emptyForm);
