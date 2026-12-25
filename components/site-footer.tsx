@@ -10,7 +10,7 @@ export function SiteFooter() {
             {EVENT.brand.toUpperCase()}
           </p>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">
-            {EVENT.name} · {EVENT.dateLabel} · {EVENT.timeLabel}
+            {[EVENT.name, EVENT.dateLabel, EVENT.timeLabel].filter(Boolean).join(" · ")}
           </p>
           <p className="mt-1 text-sm text-[var(--hb-muted)]">{EVENT.venueLabel}</p>
         </div>

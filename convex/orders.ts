@@ -2,6 +2,7 @@ import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import {
+  TICKET_SALES_OPEN,
   TIER_PRICES,
   assertAdmin,
   createOrderCode,
@@ -30,6 +31,11 @@ export const create = mutation({
     receiptFileName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
+    if (!TICKET_SALES_OPEN) {
+      throw new Error(
+        "Ticket sales are paused while the event is postponed. Check back for the new date."
+      );
+    }
     const tier = TIER_PRICES[args.tierId];
     if (!tier) throw new Error("That ticket type isn't available. Pick another option.");
 

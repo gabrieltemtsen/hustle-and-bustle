@@ -1,5 +1,9 @@
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+// Mirrors lib/event.ts EVENT_STATUS. While the event is postponed, the public
+// checkout is closed on the server as well as in the UI.
+export const TICKET_SALES_OPEN = false;
+
 // Mirrors lib/event.ts. Keep in sync when the event details change.
 export const EVENT_EMAIL = {
   name: "Playground After Dark",

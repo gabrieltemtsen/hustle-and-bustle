@@ -1,17 +1,31 @@
+// Flip to "live" once the new date is confirmed. Controls ticket sales and copy.
+export type EventStatus = "live" | "postponed";
+export const EVENT_STATUS: EventStatus = "postponed";
+export const EVENT_IS_POSTPONED = (EVENT_STATUS as EventStatus) === "postponed";
+export const TICKET_SALES_OPEN = (EVENT_STATUS as EventStatus) === "live";
+
 export const EVENT = {
   brand: "Hustle & Bustle",
   presenter: "Hustle & Bustle x SOHO",
   name: "Playground After Dark",
   edition: "0.3",
   themeLabel: "No sleep · No limits · No curfew",
-  dateLabel: "Tuesday 29 December 2026",
+  dateLabel: EVENT_IS_POSTPONED
+    ? "Postponed · new date to be announced"
+    : "Tuesday 29 December 2026",
+  whenLabel: EVENT_IS_POSTPONED
+    ? "Postponed — new date to be announced"
+    : "Tuesday 29 December 2026, 10 PM till late",
   dateISO: "2026-12-29",
-  timeLabel: "10:00 PM till late",
+  timeLabel: EVENT_IS_POSTPONED ? "" : "10:00 PM till late",
   doorsLabel: "Starts 10 PM till late",
   venueLabel: "SOHO Cocktail Bar · Opposite Three Angles Fwavei, Jos",
-  tagline: "No sleep. No limits. No curfew.",
-  description:
-    "Hustle & Bustle x SOHO presents Playground After Dark on Tuesday 29 December. 10 PM till late at SOHO Cocktail Bar, opposite Three Angles Fwavei, Jos. Tickets and tables are open.",
+  tagline: EVENT_IS_POSTPONED
+    ? "The party has been suspended till further notice."
+    : "No sleep. No limits. No curfew.",
+  description: EVENT_IS_POSTPONED
+    ? "Playground After Dark by Hustle & Bustle x SOHO has been postponed till further notice. A new date will be announced soon."
+    : "Hustle & Bustle x SOHO presents Playground After Dark on Tuesday 29 December. 10 PM till late at SOHO Cocktail Bar, opposite Three Angles Fwavei, Jos. Tickets and tables are open.",
   reservationContacts: [
     { name: "Lamtee", phone: "0810 495 1006" },
     { name: "Kilo", phone: "0806 779 6434" },

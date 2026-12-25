@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { EVENT } from "@/lib/event";
+import { EVENT, TICKET_SALES_OPEN } from "@/lib/event";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { href: "/#tickets", label: "Tickets" },
-  { href: "/#how", label: "How it works" },
+  ...(TICKET_SALES_OPEN
+    ? [{ href: "/#tickets", label: "Tickets" }, { href: "/#how", label: "How it works" }]
+    : []),
   { href: "/lookup", label: "Find ticket" },
 ];
 
@@ -37,12 +38,14 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/#tickets"
-            className="rounded-full bg-[var(--hb-accent)] px-4 py-2 text-sm font-semibold text-[var(--hb-bg)] transition hover:bg-white"
+          {TICKET_SALES_OPEN && (
+            <Link
+              href="/#tickets"
+              className="rounded-full bg-[var(--hb-accent)] px-4 py-2 text-sm font-semibold text-[var(--hb-bg)] transition hover:bg-white"
           >
             Get tickets
-          </Link>
+            </Link>
+          )}
         </nav>
 
         <button
@@ -72,13 +75,15 @@ export function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          <Link
-            href="/#tickets"
-            onClick={() => setOpen(false)}
+          {TICKET_SALES_OPEN && (
+            <Link
+              href="/#tickets"
+              onClick={() => setOpen(false)}
             className="mt-1 rounded-xl bg-[var(--hb-accent)] px-3 py-3 text-center text-sm font-semibold text-[var(--hb-bg)]"
           >
             Get tickets
-          </Link>
+            </Link>
+          )}
         </div>
       </div>
     </header>
